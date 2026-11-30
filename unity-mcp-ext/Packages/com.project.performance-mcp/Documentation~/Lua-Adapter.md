@@ -6,7 +6,7 @@
 
 操作顺序：
 
-1. 在目标项目安装本包最新本地版本（Package Manager → Add package from disk → 本包 `package.json`）。Git 安装的旧包需要先更新到包含适配器的版本。
+1. 在目标项目安装 `v1.1.0` Git 标签（URL 见 README），或从磁盘安装本地 `package.json`。
 2. 调用 `perf_get_capabilities`，确认 `lua.providerId=miku-lua-profiler`、`available=true`；这一步激活观察器，不启动采样。
 3. 打开原 Miku Lua Profiler，按项目已有流程启用 Lua 深度采样/本地或远程连接。如果需要重新进入 Play 才能安装原 profiler 的 hook，按原插件流程操作。仅打开窗口不会创建 Lua VM 或开启其 hook。
 4. 有真实采样后，调用 `perf_snapshot_existing(include_lua=true)` 或 `perf_start_capture(include_lua=true,start_lua=false)`；完成后通过 `perf_get_hotspots(source=lua,sort=total_ms)`、`perf_get_lua_hierarchy` 读取。
@@ -14,7 +14,8 @@
 采样与所有权：
 
 - 只观察 `LuaProfiler.m_onReceiveSample` 和 `NetWorkServer.m_onReceiveSample` 已有消费者；观察器在原回调前复制树，原回调照常执行。没有原消费者时不成为唯一消费者，避免改变样本池释放责任。
-- 原插件注册回调采用赋值而非事件；每 250 ms 检查是否被窗口重注册并恢复观察。窗口重注册到重新挂接之间可能丢样，激活前/重载前的历史也不会回填。适配器不能证明这类丢样的精确数量；分析时应结合原窗口和采样覆盖。
+- 激活时从静态 `LuaProfilerWindow.m_TreeView.history` 回读最近完整帧，受帧数、节点和扫描预算约束；活跃来源的最后一帧暂不导入。随后观察实时回调，避免历史与实时重复计入。历史中保留正值 `currentTime` 的本地 Clone 可使用本机 Stopwatch 频率；文件/网络历史没有这个证据时耗时保持 null，运行会话和 targetId 始终不从当前连接推断。
+- 原插件注册回调采用赋值而非事件；每 250 ms 检查是否被窗口重注册并恢复观察。窗口重注册到重新挂接之间可能丢样，当前无法给出这类丢样的精确数量；分析时应结合原窗口和采样覆盖。损坏历史会报告诊断，实时观察继续工作。
 - 不读写原窗口聚合树，不改变插件采集状态和配置，不覆盖注册给引用/差异消息的回调。`captureControl=false`；停止 MCP 采集不会停止原 LuaProfiler。`isRecording` 由已有回调及本地 VM/远程连接状态判断，不是完整性保证。
 - 网络线程仅复制普通托管对象，不调用 Unity API；缓存受锁保护，对查询返回独立 DTO。错误不会打断游戏和原回调。卸载/域重载只移除自身回调，保留窗口后续替换的消费者。
 - 同来源、同会话、同真实 `Sample.frameCount` 的多个根合并为一帧，遇到下一帧才发布。空名称包仅提供边界；最后一帧没有下一帧证据时保留为未完成，不猜测。`frameId` 是缓存内单调序号，`runtimeFrame` 才是插件实际帧号；两者都不是 Unity Profiler index。
@@ -25,7 +26,7 @@
 - 本地 `costTime` 来源是 `Stopwatch.GetTimestamp`，按实际 Frequency 换算 ms。`selfMs` 使用原 `Sample.selfCostTime`（减去已保留的子节点且钳制到 0），其精度受到原插件合并/丢弃无效样本的影响；不表示异步 span 的自耗时。
 - 原插件按同名子节点合并调用，不能重建每次调用的 Timeline；`timeline=false`，`startMs=null`，VM/协程/线程标识没有证据时保留 null。函数名完整保留；`[lua]:函数,路径&line:行号` 提取相对路径和正整数行号。
 - `costLuaGC` 来源为调用前后 Lua 内存差。仅未合并的本地调用（calls=1）填 `netMemoryDeltaBytes`，允许负数。`AddSample` 对合并调用的内存变化进行了正值累加，远程反序列化也会改写 GC，故这些场景净增量为 null；`allocBytes` 始终 null，绝不把它当作 GC 分配量。
-- 本地实时主线程回调带实际运行会话，并仅在当前 Unity Profiler 指向 Editor 时带该 targetId，结合真实 runtimeFrame 关联 Unity。没有共同身份的历史/远程数据保持 unmapped。没有真实起点证据，不填 monotonicTimestamp。
+- 本地实时主线程回调带实际运行会话，并仅在当前 Unity Profiler 指向 Editor 时带该 targetId，结合真实 runtimeFrame 关联 Unity。订阅实际 `FrameSyncMarker.Emitted` 的帧锚点后，才填 monotonicTimestamp、monotonicFrequency、monotonicClockDomain；与 Unity 同一帧锚点的残差可测量，缺证据时残差保持 null。没有共同身份的历史/远程数据保持 unmapped。
 - 远程协议不传 Stopwatch.Frequency、运行 session 和 Unity targetId。保留层级、帧号、calls、源码，但 `totalMs/selfMs`、targetId、sessionId 为 null，因此远程数据当前可查层级，不能产生耗时热点排名。原窗口硬编码 `/10000` 不能证明目标真实时钟频率。
 
 ## 其它 Lua Profiler 的扩展契约

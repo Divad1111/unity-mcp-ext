@@ -1,0 +1,234 @@
+{
+  "version": "1.1.0",
+  "unity": "2022.3.62f2",
+  "platform": "Windows Editor",
+  "editMode": {
+    "result": "Passed",
+    "passed": 47,
+    "failed": 0,
+    "completedUtc": "2026-11-30 09:14:31Z"
+  },
+  "playMode": {
+    "result": "Passed",
+    "passed": 2,
+    "failed": 0,
+    "completedUtc": "2026-11-30 09:11:28Z"
+  },
+  "tests": [
+    {
+      "name": "AbsentValidFramesCountAsZeroMissingFramesDoNot",
+      "result": "Passed"
+    },
+    {
+      "name": "CursorBindsCaptureAndQuery",
+      "result": "Passed"
+    },
+    {
+      "name": "DuplicateMappingsRemainUnknown",
+      "result": "Passed"
+    },
+    {
+      "name": "EmptyStatisticsAreNull",
+      "result": "Passed"
+    },
+    {
+      "name": "FpsRequiresActualFrameIntervals",
+      "result": "Passed"
+    },
+    {
+      "name": "InvalidArgumentsAreErrors",
+      "result": "Passed"
+    },
+    {
+      "name": "InvalidFloatingPointValuesAreExcluded",
+      "result": "Passed"
+    },
+    {
+      "name": "LuaValidationRejectsCyclesAndKeepsUnknownFieldsNull",
+      "result": "Passed"
+    },
+    {
+      "name": "MappingRequiresSameTargetAndSession",
+      "result": "Passed"
+    },
+    {
+      "name": "MarkerClassificationDoesNotAttributeGpuCause",
+      "result": "Passed"
+    },
+    {
+      "name": "NearestRankIsNotInterpolation",
+      "result": "Passed"
+    },
+    {
+      "name": "PaginationHasNoDuplicatesOrGaps",
+      "result": "Passed"
+    },
+    {
+      "name": "SameNamesAndRecursivePathsStaySeparate",
+      "result": "Passed"
+    },
+    {
+      "name": "Utf8ResponseBudgetAndOversizedNodes",
+      "result": "Passed"
+    },
+    {
+      "name": "CompareRealCapturesUnderTheSameConditions",
+      "result": "Passed"
+    },
+    {
+      "name": "RecordReadQueryAndRestoreRealProfilerData",
+      "result": "Passed"
+    },
+    {
+      "name": "BoundaryBridgePreservesArgumentsExceptionsReplacementAndRestoresOwnedSlots",
+      "result": "Passed"
+    },
+    {
+      "name": "CapabilitiesUseActualInstalledPackageVersion",
+      "result": "Passed"
+    },
+    {
+      "name": "CounterSummariesSeparateUnitsAndPreserveUnknownFrameCoverage",
+      "result": "Passed"
+    },
+    {
+      "name": "LargeIndexedCorrelationPreservesDuplicateAndMissingEvidence",
+      "result": "Passed"
+    },
+    {
+      "name": "ResidualAndCountersSurviveDelayedMappingAndStorageRoundTrip",
+      "result": "Passed"
+    },
+    {
+      "name": "ResidualRequiresMatchingIdentityClockAndFrequency",
+      "result": "Passed"
+    },
+    {
+      "name": "DelayedLuaFramesMapUsingRuntimeEvidenceAfterFinalization",
+      "result": "Passed"
+    },
+    {
+      "name": "DifferentOrUnknownConditionsCannotPassRegression",
+      "result": "Passed"
+    },
+    {
+      "name": "RegressionThresholdsAndZeroBaselinesAreExplicit",
+      "result": "Passed"
+    },
+    {
+      "name": "ExistingHistoryKeepsCompleteFramesAndDoesNotInventSessionOrRemoteTiming",
+      "result": "Passed"
+    },
+    {
+      "name": "LiveSamplesUseRealFrameAnchorsWhenSyncIsEmitted",
+      "result": "Passed"
+    },
+    {
+      "name": "ProviderBoundsRingAndNeverPublishesPartialCorruptFrames",
+      "result": "Passed"
+    },
+    {
+      "name": "ProviderCombinesRootsWaitsForBoundaryAndReturnsDetachedFrames",
+      "result": "Passed"
+    },
+    {
+      "name": "ReaderCopiesHierarchyUnitsLocationAndUnmergedMemoryWithoutPoolingReferences",
+      "result": "Passed"
+    },
+    {
+      "name": "ReaderDoesNotInventRemoteTimingOrMergedAllocationAndRejectsUnsafeLocations",
+      "result": "Passed"
+    },
+    {
+      "name": "ReaderRejectsCyclesOverflowAndOversizedTrees",
+      "result": "Passed"
+    },
+    {
+      "name": "RemoteReconnectCannotCombineEqualRuntimeFramesFromDifferentPlayers",
+      "result": "Passed"
+    },
+    {
+      "name": "RemoteThreadCopiesBeforeOriginalConsumerRestoresSampleAndDoesNotClaimUnityIdentity",
+      "result": "Passed"
+    },
+    {
+      "name": "StoppedHistoryIncludesLastFrameAndBoundsRecentFramesWithoutSplittingRoots",
+      "result": "Passed"
+    },
+    {
+      "name": "TapPreservesReplacedConsumerAndDoesNotBecomeSoleConsumer",
+      "result": "Passed"
+    },
+    {
+      "name": "PersistedJournalRestoresOnlyChangedState",
+      "result": "Passed"
+    },
+    {
+      "name": "RealDomainReloadRestoresActiveProfilerJournal",
+      "result": "Passed"
+    },
+    {
+      "name": "AtomicWriteReplacesExistingFile",
+      "result": "Passed"
+    },
+    {
+      "name": "ByteLimitFailsExplicitly",
+      "result": "Passed"
+    },
+    {
+      "name": "CaptureOwnershipIsEnforced",
+      "result": "Passed"
+    },
+    {
+      "name": "InterruptedLastIndexRowDoesNotHideCommittedFrames",
+      "result": "Passed"
+    },
+    {
+      "name": "MutableCapturesCannotBeQueried",
+      "result": "Passed"
+    },
+    {
+      "name": "PathsRejectTraversalAndAbsolutePaths",
+      "result": "Passed"
+    },
+    {
+      "name": "WriterRoundTripsDataAndKeepsSourcesSeparate",
+      "result": "Passed"
+    },
+    {
+      "name": "InvalidCallsReturnStructuredErrors",
+      "result": "Passed"
+    },
+    {
+      "name": "UpstreamDiscoversAndInvokesAllTwentyTools",
+      "result": "Passed"
+    }
+  ],
+  "realControlledAB": {
+    "baselineCoverage": {
+      "state": "Partial",
+      "copiedFrames": 37,
+      "missingFrames": 3
+    },
+    "candidateCoverage": {
+      "state": "Partial",
+      "copiedFrames": 37,
+      "missingFrames": 3
+    },
+    "gcMeanBytes": {
+      "baseline": 26237.432432432433,
+      "candidate": 104744.86486486487,
+      "absoluteChange": 78507.43243243243,
+      "percentChange": 299.21918859479695
+    },
+    "comparable": false,
+    "verdict": "inconclusive"
+  },
+  "notValidated": [
+    "Actual game Lua/Miku GUI comparison",
+    "macOS",
+    "Remote hardware Player and GPU",
+    "Independent Miku observer CPU/GC/IO overhead",
+    "Multi-hour capture stress"
+  ]
+}

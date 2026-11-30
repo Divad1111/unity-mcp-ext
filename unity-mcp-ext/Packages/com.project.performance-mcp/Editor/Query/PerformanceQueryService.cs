@@ -153,11 +153,12 @@ namespace PerformanceMCP.Editor
             var settings = PerformanceSettings.instance;
             return PerfJson.Success(new
             {
-                unityVersion = Application.unityVersion, mcpVersion = ProfilerTargets.McpVersion, packageVersion = "1.0.0", instanceId = CaptureCoordinator.Store.InstanceId,
+                unityVersion = Application.unityVersion, mcpVersion = ProfilerTargets.McpVersion, packageVersion = ProfilerTargets.PackageVersion, instanceId = CaptureCoordinator.Store.InstanceId,
                 targetId = ProfilerTargets.CurrentId, editorPlayMode = EditorApplication.isPlaying,
                 unity = new { hierarchy = true, timeline = true, gcAllocBytes = true, stableFrames = new { first = UnityProfilerReader.FirstFrame, last = UnityProfilerReader.StableLastFrame },
                     frameSync = "frame metadata GUID + runtime frame + runtime session", flowLinks = true, rawImport = ProfilerTargets.CanImport, remoteConnection = ProfilerTargets.CanConnect,
-                    gpuTiming = "nullable; target/platform dependent", detailedGpuPassTiming = false, sourceMapping = "markers are not necessarily methods; unknown without provider evidence" },
+                    gpuTiming = "nullable; target/platform dependent", detailedGpuPassTiming = false, sourceMapping = "markers are not necessarily methods; unknown without provider evidence",
+                    luaBoundaries = "Owned local include_lua captures instrument existing LuaUpdater lifecycle delegates; other bridges require explicit instrumentation" },
                 lua = new { providerId = lua.ProviderId, capabilities = lua.GetCapabilities(), isRecording = lua.IsRecording },
                 limits = new { maxFrames = settings.maxFrames, maxDurationSeconds = settings.maxDurationSeconds, maxCaptureBytes = settings.maxCaptureBytes,
                     maxSamplesPerThread = settings.maxSamplesPerThread, responseBytes = 65536, defaultPageSize = 50, maxPageSize = 200 },

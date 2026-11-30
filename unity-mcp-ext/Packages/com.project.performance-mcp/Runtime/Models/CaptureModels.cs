@@ -28,6 +28,9 @@ namespace PerformanceMCP
         public bool valid, truncated;
         public string targetId, sessionId, clockDomain;
         public long? runtimeFrame, luaFrameId, monotonicTimestamp;
+        public long? monotonicFrequency;
+        public string monotonicClockDomain, mappingResidualReason;
+        public double? mappingResidualMs;
         public uint? profilerRuntimeSessionId;
         public double? frameStartMs, frameIntervalMs, mainThreadMs, renderThreadMs, gpuMs;
         public long? gcAllocBytes;
@@ -96,10 +99,22 @@ namespace PerformanceMCP
     }
 
     [Serializable]
+    public sealed class CounterSummary
+    {
+        public string name, unit, domain;
+        public int missingFrameCount;
+        public Distribution distribution;
+    }
+
+    [Serializable]
     public sealed class CaptureSummary
     {
         public int frameCount, validFrameCount, missingFrameCount, mappedFrameCount, duplicateMappings, syncPointCount;
         public double? mappingResidualMs, fps;
+        public int unmappedFrameCount, missingRuntimeFrameCount;
+        public Distribution mappingResidualsMs;
+        public string mappingResidualEvidence = "Absolute difference of matching frame anchors in the same monotonic clock; unknown without shared clock evidence.";
+        public List<CounterSummary> counters = new List<CounterSummary>();
         public Distribution frameTimeMs, mainThreadMs, renderThreadMs, gpuTimeMs, gcAllocBytes;
         public List<int> slowFrames = new List<int>();
         public List<string> bottleneckCandidates = new List<string>();

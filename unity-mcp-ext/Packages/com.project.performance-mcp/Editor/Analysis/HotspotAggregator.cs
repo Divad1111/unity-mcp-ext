@@ -98,12 +98,23 @@ namespace PerformanceMCP.Editor
             {
                 frameCount = requested, validFrameCount = valid.Count, missingFrameCount = missing,
                 mappedFrameCount = valid.Count(f => f.luaFrameId.HasValue), syncPointCount = valid.Count(f => f.runtimeFrame.HasValue),
-                duplicateMappings = valid.Count(f => f.mappingConfidence == "ambiguous"), mappingResidualMs = null,
+                duplicateMappings = valid.Count(f => f.mappingConfidence == "ambiguous"),
+                unmappedFrameCount = valid.Count(f => !f.luaFrameId.HasValue), missingRuntimeFrameCount = valid.Count(f => !f.runtimeFrame.HasValue),
+                mappingResidualsMs = Statistics.Describe(valid.Select(f => f.mappingResidualMs)),
                 frameTimeMs = Statistics.Describe(valid.Select(f => f.frameIntervalMs)), mainThreadMs = Statistics.Describe(valid.Select(f => f.mainThreadMs)),
                 renderThreadMs = Statistics.Describe(valid.Select(f => f.renderThreadMs)), gpuTimeMs = Statistics.Describe(valid.Select(f => f.gpuMs)),
                 gcAllocBytes = Statistics.Describe(valid.Select(f => (double?)f.gcAllocBytes)), luaAvailable = luaValidFrames > 0,
                 slowFrames = valid.Where(f => f.frameIntervalMs.HasValue).OrderByDescending(f => f.frameIntervalMs).Take(10).Select(f => f.frameIndex).ToList()
             };
+            s.mappingResidualMs = s.mappingResidualsMs.max;
+            // Group by units and source domain as well as name; absent counters are unknown, not zero.
+            s.counters = valid.SelectMany(f => f.counters).GroupBy(c => Tuple.Create(c.name, c.unit, c.domain))
+                .OrderBy(g => g.Key.Item1, StringComparer.Ordinal).ThenBy(g => g.Key.Item2, StringComparer.Ordinal).ThenBy(g => g.Key.Item3, StringComparer.Ordinal)
+                .Select(g => {
+                    var distribution = Statistics.Describe(valid.Select(f => f.counters.FirstOrDefault(c => c.name == g.Key.Item1 && c.unit == g.Key.Item2 && c.domain == g.Key.Item3)?.value));
+                    return new CounterSummary { name = g.Key.Item1, unit = g.Key.Item2, domain = g.Key.Item3,
+                        distribution = distribution, missingFrameCount = valid.Count - distribution.count };
+                }).ToList();
             s.fps = s.frameTimeMs.mean > 0 ? 1000 / s.frameTimeMs.mean : null;
             var top = hotspots.Values.Where(h => h.source == "unity").OrderByDescending(h => h.selfMs).Take(20).ToList();
             if (top.Any(h => h.category == "wait")) s.bottleneckCandidates.Add("Waiting is prominent; inspect flow links, frame pacing and GPU evidence before attributing a GPU bottleneck.");

@@ -213,6 +213,8 @@ namespace PerformanceMCP.Editor
             readonly int startRuntimeFrame;
             readonly string rawPath;
             ProfilerStateGuard guard;
+            LuaUpdaterBoundaryBridge luaBoundaries;
+            double nextBoundaryRefresh;
             UnityProfilerReader.FrameCopy copy;
             int next, end;
             bool stopped, finishQueued, canceled, luaOwned, installedSync;
@@ -247,6 +249,7 @@ namespace PerformanceMCP.Editor
                 {
                     guard = new ProfilerStateGuard(rawPath);
                     if (Local && !FrameSyncPlayerLoop.IsInstalled) { FrameSyncPlayerLoop.Install(); installedSync = true; }
+                    if (Local && Metadata.includeLua) { luaBoundaries = new LuaUpdaterBoundaryBridge(); luaBoundaries.Refresh(); }
                     if (Metadata.includeLua && startLua && lua.GetCapabilities().available)
                     {
                         if (lua.IsRecording) Metadata.warnings.Add("Lua profiler already recording; consuming read-only, ownership not taken");
@@ -271,6 +274,8 @@ namespace PerformanceMCP.Editor
                     if (Metadata.targetId != ProfilerTargets.CurrentId) { Stop(true, "Profiler target changed during capture; remaining source data excluded"); return; }
                     if (Metadata.mode == "record-new" && !stopped)
                     {
+                        if (luaBoundaries != null && EditorApplication.timeSinceStartup >= nextBoundaryRefresh)
+                        { luaBoundaries.Refresh(); nextBoundaryRefresh = EditorApplication.timeSinceStartup + .25; }
                         bool limit = Local ? Time.frameCount - startRuntimeFrame >= Metadata.requestedFrames : UnityProfilerReader.StableLastFrame - next + Metadata.copiedFrames >= Metadata.requestedFrames;
                         if (guard != null && !guard.StillOwned(Metadata.targetId)) Stop(false, "External profiler state change detected; owned recording ended");
                         else if (EditorApplication.timeSinceStartup - started >= duration || limit) Stop(false, null);
@@ -356,6 +361,8 @@ namespace PerformanceMCP.Editor
             void AddWarning(string s) { if (Metadata.warnings.Count < 64 && !Metadata.warnings.Contains(s)) Metadata.warnings.Add(s); }
             void Restore()
             {
+                try { luaBoundaries?.Dispose(); } catch (Exception e) { AddWarning("Lua boundary restore failed: " + e.Message); }
+                luaBoundaries = null;
                 if (luaOwned) { luaOwned = false; try { lua.StopCapture(); } catch (Exception e) { AddWarning("Lua capture stop failed: " + e.Message); } }
                 if (installedSync) { FrameSyncPlayerLoop.Remove(); installedSync = false; }
                 guard?.Restore(Metadata.warnings);

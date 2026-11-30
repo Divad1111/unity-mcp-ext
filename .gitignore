@@ -8,6 +8,7 @@
 .utmp/
 /UnityValidation~/
 /ValidationProject~/
+/ReleaseValidation~/
 # The Unity example project is nested under the repository root.
 **/[Ll]ibrary/
 **/[Tt]emp/

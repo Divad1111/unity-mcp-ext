@@ -8,6 +8,7 @@ namespace PerformanceMCP.Editor
     public sealed class MikuSampleReader
     {
         readonly FieldInfo name, calls, frame, cost, memory, children;
+        readonly FieldInfo timestamp;
         readonly PropertyInfo childCount, childItem, selfCost;
         readonly int maxNodes, maxDepth;
 
@@ -19,6 +20,7 @@ namespace PerformanceMCP.Editor
             frame = Field(sampleType, "frameCount", typeof(int));
             cost = Field(sampleType, "costTime", typeof(int));
             memory = Field(sampleType, "costLuaGC", typeof(int));
+            timestamp = sampleType.GetField("currentTime");
             children = sampleType.GetField("childs") ?? throw new NotSupportedException("Miku Sample.childs missing");
             childCount = children.FieldType.GetProperty("Count");
             childItem = children.FieldType.GetProperty("Item", new[] { typeof(int) });
@@ -74,6 +76,8 @@ namespace PerformanceMCP.Editor
         }
 
         public long RuntimeFrame(object sample) => (int)frame.GetValue(sample);
+        // The inspected local Clone retains currentTime; network/file deserialization does not transmit it.
+        public bool HasLocalTimestamp(object sample) => timestamp?.FieldType == typeof(long) && (long)timestamp.GetValue(sample) > 0;
 
         static void ParseLocation(string label, LuaFunctionNode node)
         {

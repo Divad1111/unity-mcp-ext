@@ -92,6 +92,12 @@ namespace PerformanceMCP.Editor
                 Buffer.BlockCopy(BitConverter.GetBytes(sync[0].sessionHigh), 0, bytes, 0, 8);
                 Buffer.BlockCopy(BitConverter.GetBytes(sync[0].sessionLow), 0, bytes, 8, 8);
                 Frame.sessionId = new Guid(bytes).ToString("N");
+                Frame.monotonicClockDomain = "runtime-stopwatch:" + Frame.sessionId;
+                if (raw.GetFrameMetaDataCount(FrameSyncMarker.MetadataGuid, FrameSyncMarker.ClockMetadataTag) == 1)
+                {
+                    var clock = raw.GetFrameMetaData<FrameSyncClockData>(FrameSyncMarker.MetadataGuid, FrameSyncMarker.ClockMetadataTag);
+                    if (clock.Length == 1 && clock[0].frequency > 0) Frame.monotonicFrequency = clock[0].frequency;
+                }
             }
             void ReadCounters(RawFrameDataView raw)
             {

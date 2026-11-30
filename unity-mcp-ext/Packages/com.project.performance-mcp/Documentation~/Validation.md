@@ -2,6 +2,16 @@
 
 测试日期：2026-11-30（Asia/Shanghai）。Unity 2022.3.62f2，Windows Editor，MCP for Unity 10.3.0 / commit `81542a7e86292b5c4c21b1782c5af23b567f45ce`。
 
+## 1.1.0 补齐与复验
+
+- EditMode **47/47**、PlayMode **2/2** 通过；可复查的版本化结果见 [Verification-1.1.0.json](Verification-1.1.0.json)。测试工程同时编译导入后的 Demo（含可选 XLuaDemoProbe），在没有 XLua/Miku 的环境仍可正常编译。
+- 已补齐原 Miku 窗口已有 history 回读、历史与实时来源隔离、计数器摘要/缺失覆盖、共享帧锚点频率与映射残差、延迟映射结果持久化，以及 20000 帧索引关联压力用例。
+- 本地 Lua-inclusive 新采集会为实际项目 LuaUpdater 的现有委托加边界 marker；参数、异常、重复挂接、VM 重绑与恢复行为通过测试。其它 bridge 和反向 LuaToCSharp 仍依赖明确的项目埋点，未宣称全面覆盖所有跨语言调用。
+- 同一真实采样的 Timeline 起点和 duration 已对照原生 RawFrameDataView；Hierarchy 数值对照继续通过。实际脚本域重载时的激活 Profiler journal 恢复用例通过；未将人工 GUI 对照、强杀/断电全部故障组合计为通过。
+- 在同一隔离 Unity 工程内完成两组真实 Profiler 采集，改变受控分配量；工具读到真实 GC 均值增加。两组均复制 37/40 帧并报告 Partial，比较正确返回 comparable=false、verdict=inconclusive；完整指标见版本化 JSON。该实验验证了真实 A/B 数据链路及不完整采样拒绝通过，不代表业务优化收益。
+- 包版本升至 **1.1.0**，capabilities 从实际安装 PackageInfo 读取版本。新增 Git 标签安装说明、只更新本包依赖的 manifest 脚本（备份/重复执行/其它依赖隔离已验证），以及新 Unity 工程 Git 安装验证脚本。
+- 环境限制：业务 Lua VM 的原窗口真数据对照、macOS、远程硬件 Player/GPU、独立 Miku CPU/GC/IO 开销及多小时实测仍待相应环境。原 Miku 远程协议缺少时钟/会话数据时继续明确返回未知，不用本机频率冒充远程证据。
+
 ## 已通过的自动验证
 
 2026-11-30 Miku 适配补充验证（以下旧版本数据保留为原验收记录）：

@@ -4,6 +4,14 @@ Unity 2022.3 的 Profiler 数据读取与受控采集扩展。通过现有 MCP f
 
 ## 安装
 
+当前版本 **1.1.0**。推荐在 Package Manager → Add package from Git URL 输入：
+
+```text
+https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.project.performance-mcp#v1.1.0
+```
+
+更新旧工程时，把 manifest 中旧 URL 改为上面的带标签 URL，等待 Unity 更新 `packages-lock.json`。Git 依赖按提交锁定，不会因为仓库内 `package.json` 版本改变而自动升级。详见 [Unity Git dependencies](https://docs.unity3d.com/2022.3/Documentation/Manual/upm-git.html#git-locks)。`perf_get_capabilities.data.packageVersion` 直接读取实际安装包版本，可用于确认更新结果。
+
 1. 用 Unity 2022.3.62f2 打开本仓库 `unity-mcp-ext/` 工程。manifest 已固定 `com.coplaydev.unity-mcp` 10.3.0，commit `81542a7e86292b5c4c21b1782c5af23b567f45ce`；等待包解析和脚本编译。
 2. 其它工程在 Package Manager → Add package from disk 选择本包的 `package.json`，并安装 MCP for Unity。无需改写上游源码或添加 Python tool。
 3. 按上游说明连接现有 MCP Server，选择正确的 Unity 实例。重新连接客户端，使其重新发现 `perf_get_capabilities` 等工具。
@@ -46,13 +54,15 @@ Unity 2022.3 的 Profiler 数据读取与受控采集扩展。通过现有 MCP f
 
 ## Lua 接入
 
-已内置针对项目实际 MikuLuaProfiler 源码的只读适配器，无需新增 asmdef 引用或修改插件。首次查询能力时自动检测并注册，providerId 为 `miku-lua-profiler`。先调用 `perf_get_capabilities` 激活适配器，再打开原 Lua Profiler 并按其流程启用采样，随后以 `include_lua=true` 快照或采集，以 `source=lua` 查询热点。不会回填激活前的窗口历史。
+已内置针对项目实际 MikuLuaProfiler 源码的只读适配器，无需新增 asmdef 引用或修改插件。首次查询能力时自动检测并注册，providerId 为 `miku-lua-profiler`。会先从原窗口 `history` 回读有界的已有采样，再观察新样本。历史数据没有运行身份时保持 unmapped；仅有可证实的本地 ticks 才换算耗时。以 `include_lua=true` 快照或采集，以 `source=lua` 查询热点。
 
 适配器保留原窗口接收回调，在样本被修改/归还池前复制完整树；不启动、停止或更改原插件设置，`captureControl=false`，建议 `start_lua=false`。本地 ticks 按实际 `Stopwatch.Frequency` 转为 ms；分配量和 Timeline 未知；远程协议缺少时钟频率与身份，远程时间、Unity 帧映射保持未知。无真实 Lua 数据时查询仍明确报错。插件缺失/源码签名不符时保留 MissingProvider。详见 [Lua-Adapter.md](Documentation~/Lua-Adapter.md)。
 
 ## Timeline、对比、真机与导出
 
 `perf_get_cpu_timeline` 支持时间区间与分页，时间是目标 Profiler 时钟域，`startMs` 相对当前线程 frame start，`startNs` 为目标原始时间戳。`perf_get_wait_analysis` 展示等待/跨语言边界 marker 和 Unity flow ID 证据；无证据时 cause=null。等待 marker 不能独立证明 GPU 瓶颈。`CrossLanguageBoundary` 可用于项目侧真实 C#/Lua bridge；仅启用开发环境，并不自动提供 sample 级跨语言映射。
+
+本地 `record-new` 且 `include_lua=true` 时，会在采集生命周期内为项目现有 `LuaUpdater` 的 Update/LateUpdate/FixedUpdate 等已初始化委托增加真实 `CSharpToLua` marker，停止/取消/reload 后恢复；不改业务脚本。其它调用入口和 LuaToCSharp 仍使用显式边界埋点。`summary.counters` 提供按名称/单位/目标域分组的计数器分布与缺失帧数。同步残差使用同一帧锚点、相同时钟域和频率计算绝对差；无时钟证据保留 null 并给出原因，summary 同时提供残差分布和未映射帧数。
 
 `perf_compare_captures` 提供绝对/百分比变化和可比性警告；`perf_check_regression` 默认阈值为超过 5% 且增加 0.1 ms，条件不明/不一致或数据不足给 `inconclusive`，不误报通过。必须在同设备、场景、画质、分辨率、帧率设置、预热和采集配置下比较，conditions 支持记录 warmup/revision 等。CPU 主线程、渲染线程及 Lua 耗时不能直接相加。
 

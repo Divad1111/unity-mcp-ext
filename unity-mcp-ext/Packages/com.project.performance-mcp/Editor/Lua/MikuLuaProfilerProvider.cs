@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
@@ -26,6 +27,11 @@ namespace PerformanceMCP.Editor
         double nextRefresh;
         volatile bool disposed;
         string failure;
+        bool historyLoaded, receivedLive;
+        int historyFrames;
+        string anchorSession;
+        readonly Dictionary<long, long> anchors = new Dictionary<long, long>();
+        readonly Queue<long> anchorOrder = new Queue<long>();
         public string ProviderId => "miku-lua-profiler";
 
         MikuLuaProfilerProvider(Type sample, FieldInfo local, FieldInfo remote)
@@ -40,11 +46,13 @@ namespace PerformanceMCP.Editor
             reader = new MikuSampleReader(sample, maxNodes, settings.maxCallDepth);
             localTap = new MikuSampleTap(local, s => Receive(s, true));
             if (remote != null) remoteTap = new MikuSampleTap(remote, s => Receive(s, false));
+            TryBackfillExistingHistory();
             try { Refresh(); }
             catch { Dispose(); throw; }
             EditorApplication.update += Update;
             AssemblyReloadEvents.beforeAssemblyReload += Dispose;
             EditorApplication.quitting += Dispose;
+            FrameSyncMarker.Emitted += OnFrameSync;
         }
 
         public static bool TryCreate(out MikuLuaProfilerProvider provider)
@@ -74,7 +82,7 @@ namespace PerformanceMCP.Editor
         {
             if (EditorApplication.timeSinceStartup < nextRefresh) return;
             nextRefresh = EditorApplication.timeSinceStartup + .25;
-            try { Refresh(); }
+            try { if (!historyLoaded && !receivedLive) TryBackfillExistingHistory(); Refresh(); }
             catch (Exception e) { lock (gate) failure = e.GetBaseException().Message; }
         }
         void Refresh()
@@ -82,17 +90,61 @@ namespace PerformanceMCP.Editor
             if (disposed) return;
             localTap.Refresh(); remoteTap?.Refresh();
         }
+        void BackfillExistingHistory()
+        {
+            var window = FindType("MikuLuaProfiler.LuaProfilerWindow");
+            var tree = window?.GetField("m_TreeView", StaticFields)?.GetValue(null);
+            var history = tree?.GetType().GetField("history")?.GetValue(tree) as IList;
+            if (history == null || history.Count == 0) return;
+            bool sourceActive = (UnityEditor.EditorApplication.isPlaying && localHasVm?.GetValue(null) is bool hasVm && hasVm) || remoteConnection?.GetValue(null) != null;
+            var historyReader = new MikuHistoryReader();
+            var copied = historyReader.Read(history, reader, sourceActive, maxFrames, maxNodes, maxBufferedNodes);
+            lock (gate)
+            {
+                foreach (var frame in copied) Publish(frame);
+                historyFrames = copied.Count; dropped += historyReader.ExcludedFrames; historyLoaded = true;
+            }
+        }
+        void TryBackfillExistingHistory()
+        {
+            try { BackfillExistingHistory(); }
+            catch (Exception error)
+            {
+                // A damaged or unsupported saved tree must not prevent observing new live samples.
+                historyLoaded = true;
+                lock (gate) { dropped++; failure = "History backfill: " + error.GetBaseException().Message; }
+            }
+        }
+        void OnFrameSync(FrameSyncData sync)
+        {
+            lock (gate)
+            {
+                string session = FrameSyncMarker.RuntimeSessionId;
+                if (anchorSession != session) { anchors.Clear(); anchorOrder.Clear(); anchorSession = session; }
+                if (!anchors.ContainsKey(sync.runtimeFrame)) anchorOrder.Enqueue(sync.runtimeFrame);
+                anchors[sync.runtimeFrame] = sync.monotonicTimestamp;
+                while (anchorOrder.Count > maxFrames) anchors.Remove(anchorOrder.Dequeue());
+                ApplyAnchor(localPending);
+            }
+        }
+        void ApplyAnchor(LuaFrameData data)
+        {
+            if (data?.runtimeFrame == null || data.sessionId != anchorSession || !anchors.TryGetValue(data.runtimeFrame.Value, out var timestamp)) return;
+            data.monotonicTimestamp = timestamp; data.monotonicFrequency = Stopwatch.Frequency;
+            data.monotonicClockDomain = "runtime-stopwatch:" + data.sessionId;
+        }
         public bool IsRecording => !disposed &&
             ((localTap.Attached && (localHasVm == null || (bool)localHasVm.GetValue(null))) ||
              (remoteTap?.Attached == true && (remoteConnection == null || remoteConnection.GetValue(null) != null)));
         public LuaProfilerCapabilities GetCapabilities()
         {
             string reason = "Read-only Miku observer: open the original Lua Profiler and enable its sampling. " +
-                "Only samples received after adapter activation are cached; the last incomplete Lua frame is withheld. " +
+                "Existing window history is backfilled with unknown runtime identity; live samples are cached thereafter. The last incomplete live frame is withheld. " +
                 "Remote packets lack tick frequency/target/session: remote timing and Unity mapping remain unknown.";
             lock (gate)
             {
                 if (dropped > 0) reason += " Dropped/incomplete Lua samples or frames: " + dropped + ".";
+                if (historyFrames > 0) reason += " Backfilled history frames: " + historyFrames + ".";
                 if (failure != null) reason += " Last adapter error: " + failure;
             }
             return new LuaProfilerCapabilities { available = !disposed, hierarchy = true, selfTime = true,
@@ -124,6 +176,7 @@ namespace PerformanceMCP.Editor
                 lock (gate)
                 {
                     if (disposed) return;
+                    receivedLive = true;
                     Append(data, local, connection);
                 }
             }
@@ -166,6 +219,7 @@ namespace PerformanceMCP.Editor
                 }
             }
             if (local) localPending = pending; else remotePending = pending;
+            if (local) ApplyAnchor(pending);
         }
         void Publish(LuaFrameData data)
         {
@@ -193,8 +247,9 @@ namespace PerformanceMCP.Editor
             EditorApplication.update -= Update;
             AssemblyReloadEvents.beforeAssemblyReload -= Dispose;
             EditorApplication.quitting -= Dispose;
+            FrameSyncMarker.Emitted -= OnFrameSync;
             localTap?.Dispose(); remoteTap?.Dispose();
-            lock (gate) { frames.Clear(); order.Clear(); localPending = remotePending = null; bufferedNodes = 0; }
+            lock (gate) { frames.Clear(); order.Clear(); anchors.Clear(); anchorOrder.Clear(); localPending = remotePending = null; bufferedNodes = 0; }
         }
     }
 }

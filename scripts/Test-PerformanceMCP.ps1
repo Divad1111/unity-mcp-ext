@@ -13,6 +13,10 @@ foreach ($taskFolder in @('Assets', 'Packages', 'ProjectSettings')) {
 }
 New-Item -ItemType Directory -Force -Path $taskResults | Out-Null
 Copy-Item -LiteralPath (Join-Path $taskRepository 'unity-mcp-ext\ProjectSettings\ProjectVersion.txt') -Destination (Join-Path $taskProject 'ProjectSettings\ProjectVersion.txt')
+# Compile the optional real-runtime Demo without installing a Lua plugin. Its missing-runtime path must stay optional.
+$taskDemoDestination = Join-Path $taskProject 'Assets\PerformanceMCPDemo'
+[IO.Directory]::CreateDirectory($taskDemoDestination) | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $taskPackage 'Samples~\Demo') -File | Copy-Item -Destination $taskDemoDestination -Force
 $taskManifest = @{
     dependencies = @{
         'com.project.performance-mcp' = 'file:' + $taskPackage.Replace('\', '/')
@@ -25,8 +29,10 @@ $taskManifest = @{
 $taskManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $taskProject 'Packages\manifest.json') -Encoding utf8
 $taskLog = Join-Path $taskResults ($Platform + '.log')
 $taskXml = Join-Path $taskResults ($Platform + '.xml')
+if (Test-Path -LiteralPath $taskXml) { Remove-Item -LiteralPath $taskXml }
 $taskArguments = @('-batchmode', '-nographics', '-projectPath', ('"' + $taskProject + '"'), '-runTests', '-testPlatform', $Platform, '-testResults', ('"' + $taskXml + '"'), '-logFile', ('"' + $taskLog + '"'))
-$taskProcess = Start-Process -FilePath $UnityPath -ArgumentList $taskArguments -WindowStyle Hidden -PassThru -Wait
+$taskProcess = Start-Process -FilePath $UnityPath -ArgumentList $taskArguments -WindowStyle Hidden -PassThru
+$taskProcess.WaitForExit()
 if ($taskProcess.ExitCode -ne 0) { throw "Unity tests failed ($($taskProcess.ExitCode)); inspect $taskLog" }
 if (-not (Test-Path -LiteralPath $taskXml)) { throw "Unity exited without test results; inspect $taskLog" }
 [xml]$taskReport = Get-Content -LiteralPath $taskXml -Raw

@@ -51,5 +51,6 @@ namespace PerformanceMCP.Editor
             if (result is bool b && !b) throw new PerfException("NO_DATA", "Unity rejected the raw profiler file");
         }
         public static string McpVersion => UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().FirstOrDefault(p => p.name == "com.coplaydev.unity-mcp")?.version;
+        public static string PackageVersion => UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(ProfilerTargets).Assembly)?.version ?? "unknown";
     }
 }

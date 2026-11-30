@@ -18,6 +18,41 @@ namespace PerformanceMCP.Editor.Tests
 {
     public sealed class CaptureIntegrationTests
     {
+        [UnityTest, Timeout(90000)]
+        public IEnumerator CompareRealCapturesUnderTheSameConditions()
+        {
+            if(EditorApplication.isPlaying) yield return new ExitPlayMode();
+            Profiler.enabled=false; ProfilerDriver.enabled=false; Profiler.enableBinaryLog=false;
+            ProfilerDriver.connectedProfiler=ProfilerDriver.GetAvailableProfilers().First(id=>ProfilerDriver.GetConnectionIdentifier(id).StartsWith("Editor",StringComparison.OrdinalIgnoreCase));
+            yield return new EnterPlayMode();
+            new GameObject("Performance MCP A-B probe").AddComponent<PerformanceTestProbe>();
+            var captures=new List<string>();
+            try
+            {
+                foreach(int allocation in new[]{1024,16384})
+                {
+                    PerformanceTestProbe.allocationBytes=allocation;
+                    for(int i=0;i<10;i++) yield return null;
+                    var capture=CaptureCoordinator.Start(40,10,false,null,false,false,new Dictionary<string,string>{{"warmup","10 frames"},{"revision",allocation.ToString()}});
+                    float deadline=Time.realtimeSinceStartup+25;
+                    while(CaptureCoordinator.IsBusy && Time.realtimeSinceStartup<deadline) yield return null;
+                    Assert.IsFalse(CaptureCoordinator.IsBusy,"A-B capture did not finalize");
+                    var meta=CaptureCoordinator.Store.Metadata(capture.captureId);
+                    Assert.That(meta.state,Is.EqualTo(CaptureState.Ready).Or.EqualTo(CaptureState.Partial),meta.failureMessage);
+                    captures.Add(capture.captureId);
+                }
+                var comparison=PerformanceQueryService.Execute("perf_compare_captures",new JObject{{"baseline_id",captures[0]},{"candidate_id",captures[1]}});
+                Assert.IsTrue(comparison["success"].Value<bool>(),comparison.ToString());
+                Assert.Greater(comparison["data"]["metrics"]["gc_mean_bytes"]["absoluteChange"].Value<double>(),20000,"Controlled per-frame allocation increase must be visible in real recorded GC");
+                var regression=PerformanceQueryService.Execute("perf_check_regression",new JObject{{"baseline_id",captures[0]},{"candidate_id",captures[1]}});
+                if(captures.Any(id=>CaptureCoordinator.Store.Metadata(id).state!=CaptureState.Ready))
+                    Assert.AreEqual("inconclusive",regression["data"]["verdict"].Value<string>(),"Partial captures must never become a passing benchmark");
+                CaptureStore.AtomicWrite("Library/PerformanceMCP/real-ab-report.json",new { comparison,regression,baseline=CaptureCoordinator.Store.Metadata(captures[0]),candidate=CaptureCoordinator.Store.Metadata(captures[1]) });
+                Assert.IsFalse(Profiler.enabled); Assert.IsFalse(FrameSyncMarker.Enabled);
+            }
+            finally { PerformanceTestProbe.allocationBytes=1024; }
+            yield return new ExitPlayMode();
+        }
         static readonly string Report = "Library/PerformanceMCP/integration-report.json";
         [UnityTest, Timeout(90000)]
         public IEnumerator RecordReadQueryAndRestoreRealProfilerData()
@@ -67,6 +102,7 @@ namespace PerformanceMCP.Editor.Tests
             var thread=frame.threads.First(t=>t.threadId==child.threadId);
             var node=thread.hierarchy.First(n=>n.nodeId==evidence.nodeId);
             Assert.AreEqual(3,node.calls,"Demo child must be called exactly three times per frame");
+            Assert.AreEqual(System.Diagnostics.Stopwatch.Frequency,frame.monotonicFrequency,"Frame sync must preserve the target clock frequency");
             // Compare detached DTO against the same native frame/row API that the Profiler UI uses.
             using(var native=ProfilerDriver.GetHierarchyFrameDataView(frame.frameIndex,thread.threadIndex,HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName,HierarchyFrameDataView.columnDontSort,false))
             {
@@ -77,6 +113,12 @@ namespace PerformanceMCP.Editor.Tests
                 Assert.AreEqual(native.GetItemColumnDataAsDouble(nativeId,HierarchyFrameDataView.columnGcMemory),node.gcAllocBytes);
             }
             Assert.IsTrue(thread.timeline.Any(t=>t.name=="PerformanceMCP.Test.Child" && t.parentId.HasValue));
+            using(var nativeTimeline=ProfilerDriver.GetRawFrameDataView(frame.frameIndex,thread.threadIndex))
+                foreach(var sample in thread.timeline.Where(t=>t.name=="PerformanceMCP.Test.Child"))
+                {
+                    Assert.AreEqual(nativeTimeline.GetSampleStartTimeNs(sample.nodeId),sample.startNs);
+                    Assert.AreEqual(nativeTimeline.GetSampleTimeMs(sample.nodeId),sample.durationMs,.000001);
+                }
             var lua=PerformanceQueryService.Execute("perf_get_hotspots",new JObject{{"capture_id",m.captureId},{"source","lua"}});
             Assert.AreEqual("PROVIDER_UNAVAILABLE",lua["error"]["code"].Value<string>());
             var snapshot=CaptureCoordinator.Snapshot(frame.frameIndex,frame.frameIndex,false);

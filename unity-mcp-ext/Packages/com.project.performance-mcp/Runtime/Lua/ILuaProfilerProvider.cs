@@ -43,6 +43,8 @@ namespace PerformanceMCP
     {
         public long frameId;
         public long? runtimeFrame, monotonicTimestamp;
+        public long? monotonicFrequency;
+        public string monotonicClockDomain;
         public string targetId, sessionId, clockDomain;
         public List<LuaFunctionNode> nodes = new List<LuaFunctionNode>();
     }

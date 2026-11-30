@@ -37,6 +37,8 @@
 
 Distribution 有 count、mean、p50/p95/p99、max；空集合的统计值全部 null。nearest-rank 为 `ceil(p*N)-1`。frameIntervalMs 属于 `[start(frame),start(nextFrame))` 的前一帧；最后一帧、缺帧或不同时钟域不推断间隔。FPS=`1000/平均真实帧间隔`，不是 `1000/CPU工作耗时`。
 
+1.1.0 增量字段：`summary.counters[]` 含 name/unit/domain/distribution/missingFrameCount；缺失计数器不当作 0。`FrameData` 和 `LuaFrameData` 的 monotonicFrequency/monotonicClockDomain 描述帧锚点时钟。`FrameData.mappingResidualMs` 为共享时钟锚点的绝对差，mappingResidualReason 解释证据或缺失原因；`summary.mappingResidualMs` 为可测最大值，mappingResidualsMs 为分布，unmappedFrameCount/missingRuntimeFrameCount 为覆盖诊断。旧 capture 没有新增字段时按未知处理。
+
 profilerRuntimeSessionId 来自实际原生 frame view 的 runtime session（版本允许时），用于标识 Profiler 时钟域。采集 metadata.sessionId 是收集会话；FrameData.sessionId 是 FrameSync 中的运行会话证据，二者作用不同。Unity/Lua 精确映射要求同目标、运行会话和 runtimeFrame；重复保持 ambiguous，没有共同证据保持 unmapped，不直接跨 Editor/Player 比较时间戳。
 
 Hotspot 的 total/self/calls/GC 是同一线程和完整路径的累计量；mean* 按有效帧分母，activeMean* 按出现帧分母。Lua 分母为实际有效 Lua 帧。evidence 最多 64 条，是 capture 内 frame/node 回查证据，不是可以跨 native view 复用的行句柄。inclusive 总量不能跨父子路径、线程或 C#/Lua 直接相加。

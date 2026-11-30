@@ -1,6 +1,6 @@
 {
   "name": "com.project.performance-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "Apache-2.0",
   "displayName": "Unity Performance MCP",
   "description": "Immutable Unity Profiler captures, Lua provider bridge, timeline analysis and regression checks for MCP for Unity.",

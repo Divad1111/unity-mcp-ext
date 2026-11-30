@@ -14,6 +14,7 @@ namespace PerformanceMCP.Editor.Tests
         {
             public string name;
             public int frameCount, calls = 1, costTime, costLuaGC;
+            public long currentTime;
             public List<Sample> childs = new List<Sample>();
             public int selfCostTime { get { int v = costTime; foreach (var c in childs) v -= c.costTime; return Math.Max(0, v); } }
         }
@@ -131,6 +132,43 @@ namespace PerformanceMCP.Editor.Tests
             Assert.IsTrue(provider.TryReadFrame(provider.GetAvailableFrames().first, out var data));
             Assert.AreEqual(1, data.nodes.Count); Assert.AreEqual("new player", data.nodes[0].functionName);
             Assert.IsNull(data.sessionId); Assert.That(provider.GetCapabilities().reason, Does.Contain("Dropped"));
+        }
+        [Test] public void ExistingHistoryKeepsCompleteFramesAndDoesNotInventSessionOrRemoteTiming()
+        {
+            var local = Make(1); local.currentTime = 100;
+            var remote = Make(2);
+            var history = new List<Sample> { local, remote, Make(3) };
+            var reader = new MikuHistoryReader();
+            var frames = reader.Read(history, new MikuSampleReader(typeof(Sample), 20, 10), true, 10, 20, 100);
+            Assert.AreEqual(2, frames.Count); Assert.AreEqual(1, reader.ExcludedFrames);
+            Assert.AreEqual(1, frames[0].runtimeFrame); Assert.Greater(frames[0].nodes[0].totalMs, 0);
+            Assert.IsNull(frames[0].sessionId); Assert.IsNull(frames[0].targetId); Assert.IsNull(frames[0].monotonicTimestamp);
+            Assert.IsNull(frames[1].nodes[0].totalMs);
+            history.Clear(); Assert.AreEqual(1, frames[0].nodes.Count);
+        }
+        [Test] public void StoppedHistoryIncludesLastFrameAndBoundsRecentFramesWithoutSplittingRoots()
+        {
+            var history = new List<Sample> { Make(1), Make(2), Make(2), Make(3) };
+            var frames = new MikuHistoryReader().Read(history, new MikuSampleReader(typeof(Sample), 10, 10), false, 2, 10, 10);
+            Assert.AreEqual(2, frames.Count); Assert.AreEqual(2, frames[0].runtimeFrame);
+            Assert.AreEqual(2, frames[0].nodes.Count); Assert.AreEqual(3, frames[1].runtimeFrame);
+            var bounded = new MikuHistoryReader().Read(history, new MikuSampleReader(typeof(Sample), 10, 10), false, 10, 10, 2);
+            Assert.AreEqual(1, bounded.Count); Assert.AreEqual(3, bounded[0].runtimeFrame);
+        }
+        [Test] public void LiveSamplesUseRealFrameAnchorsWhenSyncIsEmitted()
+        {
+            Create(); bool previous = FrameSyncMarker.Enabled;
+            try
+            {
+                FrameSyncMarker.Enabled = true; FrameSyncMarker.Emit();
+                // The real runtime identity is only assigned during Play Mode. Test anchor transfer separately
+                // using the same private pending DTO path, without fabricating a production provider.
+                var frame = new LuaFrameData { runtimeFrame = UnityEngine.Time.frameCount, sessionId = FrameSyncMarker.RuntimeSessionId };
+                typeof(MikuLuaProfilerProvider).GetMethod("ApplyAnchor", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(provider, new object[] { frame });
+                Assert.IsNotNull(frame.monotonicTimestamp); Assert.AreEqual(Stopwatch.Frequency, frame.monotonicFrequency);
+                Assert.AreEqual("runtime-stopwatch:" + frame.sessionId, frame.monotonicClockDomain);
+            }
+            finally { FrameSyncMarker.Enabled = previous; }
         }
     }
 }

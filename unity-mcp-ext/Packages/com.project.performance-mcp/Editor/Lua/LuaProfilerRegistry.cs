@@ -37,6 +37,7 @@ namespace PerformanceMCP.Editor
             if (frame == null || frame.nodes == null) throw new PerfException("PROVIDER_UNAVAILABLE", "Lua provider returned null data");
             if (frame.nodes.Count > PerformanceSettings.instance.maxSamplesPerThread) throw new PerfException("LIMIT_EXCEEDED", "Lua frame exceeds node limit");
             var copy = new LuaFrameData { frameId = frame.frameId, runtimeFrame = frame.runtimeFrame, monotonicTimestamp = frame.monotonicTimestamp,
+                monotonicFrequency = frame.monotonicFrequency, monotonicClockDomain = frame.monotonicClockDomain,
                 targetId = frame.targetId, sessionId = frame.sessionId, clockDomain = frame.clockDomain,
                 nodes = frame.nodes.Select(n => new LuaFunctionNode { nodeId = n.nodeId, parentId = n.parentId, line = n.line, functionName = n.functionName,
                     sourcePath = n.sourcePath, vmId = n.vmId, coroutineId = n.coroutineId, threadId = n.threadId, kind = n.kind, semantics = n.semantics,

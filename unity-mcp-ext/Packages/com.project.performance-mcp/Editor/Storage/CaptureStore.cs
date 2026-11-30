@@ -24,6 +24,8 @@ namespace PerformanceMCP.Editor
         public int frameIndex;
         public long? luaFrameId;
         public string confidence;
+        public double? residualMs;
+        public string residualReason;
     }
 
     public sealed class CaptureStore
@@ -134,6 +136,7 @@ namespace PerformanceMCP.Editor
         {
             if (!mappings.TryGetValue(frame.frameIndex, out var mapping)) return;
             frame.luaFrameId = mapping.luaFrameId; frame.mappingConfidence = mapping.confidence;
+            frame.mappingResidualMs = mapping.residualMs; frame.mappingResidualReason = mapping.residualReason;
         }
         public List<FrameData> FrameHeaders(string id)
         {
@@ -304,7 +307,8 @@ namespace PerformanceMCP.Editor
                     var e = new FrameIndexEntry { frameIndex = frame.frameIndex, frameOffset = frames.Position, unityOffset = unity.Position, luaOffset = lua.Position, luaIds = frame.luaFrames.Select(l => l.frameId).ToList() };
                     aggregate.Add(frame);
                     string unityLine = PerfJson.Serialize(frame.threads), luaLine = PerfJson.Serialize(frame.luaFrames);
-                    foreach (var l in frame.luaFrames) syncCandidates.Add(new LuaFrameData { frameId = l.frameId, targetId = l.targetId, sessionId = l.sessionId, runtimeFrame = l.runtimeFrame, clockDomain = l.clockDomain });
+                    foreach (var l in frame.luaFrames) syncCandidates.Add(new LuaFrameData { frameId = l.frameId, targetId = l.targetId, sessionId = l.sessionId, runtimeFrame = l.runtimeFrame, clockDomain = l.clockDomain,
+                        monotonicTimestamp = l.monotonicTimestamp, monotonicFrequency = l.monotonicFrequency, monotonicClockDomain = l.monotonicClockDomain });
                     frame.threads = frame.threads.Select(t => new ThreadData { threadId = t.threadId, threadIndex = t.threadIndex, group = t.group, name = t.name, role = t.role }).ToList();
                     frame.luaFrames = new List<LuaFrameData>();
                     string frameLine = PerfJson.Serialize(frame), indexLine = PerfJson.Serialize(e);
@@ -338,9 +342,10 @@ namespace PerformanceMCP.Editor
             // Lua events may arrive after the corresponding Unity frame. Correlate only once all
             // detached DTOs are copied. Publish a separate atomic mapping artifact; never rewrite
             // committed frame offsets as a pair of files (a crash between replacements would corrupt them).
-            foreach (var frame in headers) FrameCorrelator.Correlate(frame, syncCandidates);
+            FrameCorrelator.CorrelateAll(headers, syncCandidates);
             Bytes = Directory.EnumerateFiles(directory).Where(p => Path.GetFileName(p) != "metadata.json" && !p.EndsWith(".tmp", StringComparison.Ordinal)).Sum(p => new FileInfo(p).Length);
-            AtomicBudget("frame_mappings.json", headers.Select(f => new FrameMapping { frameIndex = f.frameIndex, luaFrameId = f.luaFrameId, confidence = f.mappingConfidence }).ToList());
+            AtomicBudget("frame_mappings.json", headers.Select(f => new FrameMapping { frameIndex = f.frameIndex, luaFrameId = f.luaFrameId, confidence = f.mappingConfidence,
+                residualMs = f.mappingResidualMs, residualReason = f.mappingResidualReason }).ToList());
             AtomicBudget("hotspots.json", aggregate.FinishHotspots());
             DroppedKeys = aggregate.DroppedKeys;
             AtomicBudget("summary.json", aggregate.Summary(requested, missing));
