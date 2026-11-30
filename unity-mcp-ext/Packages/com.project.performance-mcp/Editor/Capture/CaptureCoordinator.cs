@@ -65,7 +65,7 @@ namespace PerformanceMCP.Editor
                 m.conditions["device"] = SystemInfo.deviceModel + "/" + SystemInfo.processorType + "/" + SystemInfo.graphicsDeviceName;
                 m.conditions["scene"] = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
             }
-            if (includeLua && !LuaProfilerRegistry.Provider.GetCapabilities().available) m.warnings.Add(LuaProfilerRegistry.Provider.GetCapabilities().reason);
+            if (includeLua && !string.IsNullOrEmpty(LuaProfilerRegistry.Provider.GetCapabilities().reason)) m.warnings.Add(LuaProfilerRegistry.Provider.GetCapabilities().reason);
             m.warnings.Add("GPU timings and counters are nullable and target dependent; missing values are not zero.");
             Store.Save(m); return m;
         }
@@ -320,7 +320,9 @@ namespace PerformanceMCP.Editor
             }
             void CopyLua(FrameData frame)
             {
-                if (!lua.GetCapabilities().available) return;
+                var capabilities = lua.GetCapabilities();
+                if (!string.IsNullOrEmpty(capabilities.reason)) AddWarning(capabilities.reason);
+                if (!capabilities.available) return;
                 try
                 {
                     if (Metadata.mode == "record-new")

@@ -4,6 +4,14 @@
 
 ## 已通过的自动验证
 
+2026-11-30 Miku 适配补充验证（以下旧版本数据保留为原验收记录）：
+
+- 新版 EditMode **36/36** 通过（新增 8 项适配测试）；PlayMode **2/2** 通过。复跑输出位于仓库 `TestResults/EditMode.xml` 与 `PlayMode.xml`（本地忽略目录）。覆盖 ticks/ms、真实字段语义、层级及源码解析、池化对象隔离、回调替换/卸载、同帧多根及未完成边界、损坏/超限整帧排除、缓存淘汰、接收线程及远程重连隔离。
+- 通过 Unity MCP 在 `E:/sanguo_svn/develop/UnityProject` 对新增适配源文件进行内存编译，真实插件类型识别成功，providerId 为 `miku-lua-profiler`；保留原窗口消费者，增加且仅增加一个观察器；卸载后原回调完整恢复。未在业务工程落入临时脚本或修改原 profiler。
+- 实际采样类型来自 `BuildInclude.UnityExtends`，子集合为 `MikuLuaProfiler.MList<Sample>`，核实 Count/Item/selfCostTime 与回调签名。以实际 Sample/MList 类型构造结构验证：2 个同名子调用被原插件合并为 calls=2，转换后 total=3 ms、self=2 ms、root net=-16 bytes、合并子 net=null，源码路径和行号正确。这是**结构测试数据，不是游戏性能采样**。
+- 业务工程当前真实 `Stopwatch.Frequency=10000000`，但 `LuaProfiler.m_hasL=false`、无远程接收连接，因此本次未取得真实 Lua VM 运行采样，未宣称完成与原窗口的同函数真数据对照。内存验证后已卸载临时观察器；业务工程的 Git 包引用没有改成开发机绝对路径，使用时需更新到包含此实现的包版本或从磁盘安装本地包。
+- 远程层级保留，但协议不提供时钟频率与运行身份，因此远程耗时、热点排名和精确 Unity 帧关联仍未支持；本地 Timeline/allocBytes 同样不冒充已支持。适配开销未做独立基准测试。
+
 - EditMode：**28/28 通过**，结束时间 2026-11-30 04:41:32Z（UTC）。明细：[Editor-TestResults.xml](Editor-TestResults.xml)。
 - PlayMode：**2/2 通过**，结束时间 2026-11-30 04:37:04Z（UTC）。明细：[Runtime-TestResults.xml](Runtime-TestResults.xml)。
 - 无 MCP 环境：独立 core-validation 工程只有本包及其 JSON 依赖，核心 Runtime/Editor 和导入的 Demo 均编译成功，Unity 正常退出 code 0。工具程序集在没有 MCP 时正确排除。
@@ -40,7 +48,7 @@ Phase 0：实际版本、程序集、注册签名已核查；Unity 内注册调�
 
 Phase 1/2：真实 CPU 帧、线程、Hierarchy、GC、Timeline、持久化、摘要、热点、分页及单元测试完成。已自动对照同帧 Profiler 原生 numeric API；未人工逐项对照 Profiler GUI 截图。
 
-Phase 3：Provider 契约、缺失处理、校验、只读所有权和同步机制完成。**本工程没有 Lua Profiler/runtime，因此没有插件特定真实 adapter 和原窗口真数据对照**；接入方法与未完成项见 Lua-Adapter.md。这是外部依赖缺失，不会用 Fake 数据冒充完成。
+Phase 3：Provider 契约、缺失处理、校验、只读所有权和同步机制完成。新增项目 MikuLuaProfiler 具体适配器与 8 项测试，已在真实插件程序集内核查签名、结构和回调生命周期。原窗口真数据对照仍待 Lua VM hook 启用；使用方式和限制见 Lua-Adapter.md。
 
 Phase 4：受控采集、取消、异常、持久化、只读、配额与恢复测试通过。退出 Play Mode 经过真实 reload；单独在录制中强制脚本重载、Editor 崩溃/强杀、断电等所有故障组合没有逐一实测。journal 和 committed-index 的恢复路径均有针对性测试。
 

@@ -46,7 +46,9 @@ Unity 2022.3 的 Profiler 数据读取与受控采集扩展。通过现有 MCP f
 
 ## Lua 接入
 
-本工程没有 Lua Profiler 或 Lua runtime。能力声明 `available=false`，Lua 热点返回 `PROVIDER_UNAVAILABLE`。详见 [Lua-Adapter.md](Documentation~/Lua-Adapter.md)。Provider 契约、帧 DTO 与 MissingProvider 已提供，FakeProvider 仅在测试程序集。不能仅因安装 XLua/ToLua 就认定具备 profiler。
+已内置针对项目实际 MikuLuaProfiler 源码的只读适配器，无需新增 asmdef 引用或修改插件。首次查询能力时自动检测并注册，providerId 为 `miku-lua-profiler`。先调用 `perf_get_capabilities` 激活适配器，再打开原 Lua Profiler 并按其流程启用采样，随后以 `include_lua=true` 快照或采集，以 `source=lua` 查询热点。不会回填激活前的窗口历史。
+
+适配器保留原窗口接收回调，在样本被修改/归还池前复制完整树；不启动、停止或更改原插件设置，`captureControl=false`，建议 `start_lua=false`。本地 ticks 按实际 `Stopwatch.Frequency` 转为 ms；分配量和 Timeline 未知；远程协议缺少时钟频率与身份，远程时间、Unity 帧映射保持未知。无真实 Lua 数据时查询仍明确报错。插件缺失/源码签名不符时保留 MissingProvider。详见 [Lua-Adapter.md](Documentation~/Lua-Adapter.md)。
 
 ## Timeline、对比、真机与导出
 

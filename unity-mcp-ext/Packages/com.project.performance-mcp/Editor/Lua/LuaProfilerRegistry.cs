@@ -7,17 +7,29 @@ namespace PerformanceMCP.Editor
     public static class LuaProfilerRegistry
     {
         static ILuaProfilerProvider provider = new MissingLuaProfilerProvider();
-        public static ILuaProfilerProvider Provider => provider;
+        public static ILuaProfilerProvider Provider
+        {
+            get
+            {
+                // Optional integration: predefined Assembly-CSharp cannot be referenced by a UPM asmdef.
+                if (provider is MissingLuaProfilerProvider && !CaptureCoordinator.IsBusy &&
+                    MikuLuaProfilerProvider.TryCreate(out var miku)) provider = miku;
+                return provider;
+            }
+        }
         public static void Register(ILuaProfilerProvider realProvider)
         {
             if (realProvider == null) throw new ArgumentNullException(nameof(realProvider));
             if (CaptureCoordinator.IsBusy) throw new PerfException("CAPTURE_BUSY", "Cannot replace Lua provider during a capture");
+            if (ReferenceEquals(provider, realProvider)) return;
+            (provider as MikuLuaProfilerProvider)?.Dispose();
             provider = realProvider;
         }
         public static void Unregister(ILuaProfilerProvider current)
         {
             if (!ReferenceEquals(provider, current)) return;
             if (CaptureCoordinator.IsBusy) throw new PerfException("CAPTURE_BUSY", "Cannot remove provider during a capture");
+            (provider as MikuLuaProfilerProvider)?.Dispose();
             provider = new MissingLuaProfilerProvider();
         }
         public static LuaFrameData ValidateAndCopy(LuaFrameData frame)
