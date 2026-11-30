@@ -23,7 +23,7 @@ using Newtonsoft.Json.Linq;
 public static class VerifyPublishedPackage {
     public static void Run() {
         try {
-            var info=PackageInfo.FindForAssembly(typeof(PerformanceMCP.Editor.CaptureStore).Assembly);
+            var info=UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(PerformanceMCP.Editor.CaptureStore).Assembly);
             string project=Path.GetFullPath(Path.Combine(Application.dataPath,".."));
             var manifest=JObject.Parse(File.ReadAllText(Path.Combine(project,"Packages/manifest.json")));
             string url=(string)manifest["dependencies"]["com.project.performance-mcp"];
