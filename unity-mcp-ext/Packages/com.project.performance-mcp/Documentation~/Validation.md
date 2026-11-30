@@ -1,0 +1,49 @@
+# 实测与验收报告
+
+测试日期：2026-11-30（Asia/Shanghai）。Unity 2022.3.62f2，Windows Editor，MCP for Unity 10.3.0 / commit `81542a7e86292b5c4c21b1782c5af23b567f45ce`。
+
+## 已通过的自动验证
+
+- EditMode：**28/28 通过**，结束时间 2026-11-30 04:41:32Z（UTC）。明细：[Editor-TestResults.xml](Editor-TestResults.xml)。
+- PlayMode：**2/2 通过**，结束时间 2026-11-30 04:37:04Z（UTC）。明细：[Runtime-TestResults.xml](Runtime-TestResults.xml)。
+- 无 MCP 环境：独立 core-validation 工程只有本包及其 JSON 依赖，核心 Runtime/Editor 和导入的 Demo 均编译成功，Unity 正常退出 code 0。工具程序集在没有 MCP 时正确排除。
+- 上游 ToolDiscoveryService 和 CommandRegistry 自动发现并调用全部 **20** 个 perf 工具；conditions 参数被发现为 object，参数缺失返回结构化错误。
+- 空统计、nearest-rank、递归/同名不同路径、缺失帧分母、FPS 证据、分页完整性、跨查询游标/签名拒绝、UTF-8 预算、超大节点标记、存储身份/路径/配额、最后不完整 index 行恢复通过。
+- MissingProvider、测试专用 FakeProvider、Lua 环/未知字段/alloc 与净增量、同目标同 session 帧匹配、重复拒绝、延迟 Lua 帧最终关联通过。生产不会注册 Fake。
+- 真实采集、并发拒绝、只读快照、显式取消、真实 raw 归档/导出/授权导入、退出 Play Mode 后恢复、journal 恢复、Lua 启动异常后的 Unity/Lua 状态恢复通过。
+- 基线变化百分比、零基线、阈值与条件不一致/未知时 inconclusive 通过。
+
+## 同帧真实数据核对
+
+来源是独立 Unity 测试工程中实际运行的 PerformanceTestProbe，不是构造的性能 DTO。
+
+- capture：`86befb47606d417aab402455959bc54c`；目标 `profiler:-1`。
+- 请求 20 个运行帧，复制 17 个，缺失 3 个，状态 **Partial**，failureCode=None。启动/接收末尾的覆盖损失如实报告，没有声称采满。完整原始测试记录：[Integration-Report.json](Integration-Report.json)。
+- 证据 Profiler frame **0**，线程 `/Main Thread#43916`，marker `PerformanceMCP.Test.Child`。
+- calls = **3**；total = **0.005399999999999999 ms**；self = **0.0049 ms**；GC Alloc = **3168 bytes**；该线程 Timeline 有 **406** 个真实样本。
+- 重新打开同帧原生 HierarchyFrameDataView，按完整调用路径重新定位行，比较 numeric total-time/GC 列并通过。nodeId 不跨 native view 复用。采用 MergeSamplesWithTheSameName 合并同父路径重复调用；Timeline 保留每次原始调用。
+- Profiler 时钟域来自实际 frame runtime session（可用时）。帧间隔归属于 `[start(F),start(F+1))` 的 F，最后一帧不猜测。GPU/Render Thread 在此 Null Device 环境不可用时保留 null。
+
+## 三组开销观测及适用边界
+
+设备：XPS 8940 (Dell Inc.)；CPU：11th Gen Intel(R) Core(TM) i7-11700 @ 2.50GHz；GPU：Null Device；batchmode=true。测试代码包含固定分配、Unity Test Runner、计数器和后台写盘，样本数量不同，是一次有噪声的 Headless 观测，不能据此承诺游戏真机的固定开销。
+
+- 未采集基线：帧间隔均值 0.47531 ms，GC 分配均值 3607.1 bytes，帧间隔样本数 20。
+- read-existing：帧间隔均值 2.50712 ms，GC 分配均值 13217.81526 bytes，帧间隔样本数 747，采集 artifact 约 611218 bytes。
+- record-new：帧间隔均值 1.77569 ms，GC 分配均值 12700.88235 bytes，间隔样本数 16，artifact 约 7434973 bytes。
+
+这里是端到端观测，不把三组差值冒充已经分离的插件 CPU 或 GC 因果开销。`PerformanceMCP.Copy` 标记位于 Editor update，Play-only Profiler 数据未必收录它；本次收录的 Copy 热点数量为 0，不能将未收录解释成 0 ms。IO 数值是文件字节数，不是 OS 吞吐量。未测得独立插件 CPU 成本，因此没有 0GC/零开销或硬 4 ms 保证。
+
+## 按阶段的交付与待验证项
+
+Phase 0：实际版本、程序集、注册签名已核查；Unity 内注册调用通过。当前 Codex 会话没有连接该新工程的 Unity MCP 工具，因此客户端工具展示和跨 MCP Server 的完整调用仍需重连验证。
+
+Phase 1/2：真实 CPU 帧、线程、Hierarchy、GC、Timeline、持久化、摘要、热点、分页及单元测试完成。已自动对照同帧 Profiler 原生 numeric API；未人工逐项对照 Profiler GUI 截图。
+
+Phase 3：Provider 契约、缺失处理、校验、只读所有权和同步机制完成。**本工程没有 Lua Profiler/runtime，因此没有插件特定真实 adapter 和原窗口真数据对照**；接入方法与未完成项见 Lua-Adapter.md。这是外部依赖缺失，不会用 Fake 数据冒充完成。
+
+Phase 4：受控采集、取消、异常、持久化、只读、配额与恢复测试通过。退出 Play Mode 经过真实 reload；单独在录制中强制脚本重载、Editor 崩溃/强杀、断电等所有故障组合没有逐一实测。journal 和 committed-index 的恢复路径均有针对性测试。
+
+Phase 5/P2：Timeline、flow 等待证据、跨语言边界埋点、原生 raw 导入、目标连接、A/B 对比、回归工具、长采集配置及重复运行脚本已交付。**macOS、远程真机、详细 GPU shader/pass、真实 Lua 跨语言 sample 级关联及数小时压力测试没有验收**。远程 target/settings/clock 未知会明确标记；raw 导入不推断当前 Editor 为原设备。
+
+本报告不宣称全部平台/全部人工验收通过。复跑入口为仓库 `scripts/Test-PerformanceMCP.ps1 -Platform EditMode` 和 `-Platform PlayMode`。客户端连接、真实 Lua 和真机环境具备后，按 Design.md 阶段验收继续核对。

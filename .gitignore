@@ -6,6 +6,15 @@
 # See: https://github.com/github/gitignore/tree/main/Global
 #
 .utmp/
+/UnityValidation~/
+/ValidationProject~/
+# The Unity example project is nested under the repository root.
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/TestResults/
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/

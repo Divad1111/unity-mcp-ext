@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="28" result="Passed" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 04:41:23Z" end-time="2026-11-30 04:41:32Z" duration="9.2505066">
+  <test-suite type="TestSuite" id="1000" name="validation" fullname="validation" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-11-30 04:41:23Z" end-time="2026-11-30 04:41:32Z" duration="9.250507" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties />
+    <test-suite type="Assembly" id="1034" name="PerformanceMCP.Editor.Tests.dll" fullname="F:/OpenSource/unity-mcp-ext/.utmp/validation/Library/ScriptAssemblies/PerformanceMCP.Editor.Tests.dll" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-11-30 04:41:24Z" end-time="2026-11-30 04:41:32Z" duration="8.501035" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29796" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <test-suite type="TestSuite" id="1035" name="PerformanceMCP" fullname="PerformanceMCP" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-11-30 04:41:24Z" end-time="2026-11-30 04:41:32Z" duration="8.499956" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1036" name="Editor" fullname="PerformanceMCP.Editor" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-11-30 04:41:24Z" end-time="2026-11-30 04:41:32Z" duration="8.499352" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1037" name="Tests" fullname="PerformanceMCP.Editor.Tests" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-11-30 04:41:24Z" end-time="2026-11-30 04:41:32Z" duration="8.498226" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1003" name="AnalysisTests" fullname="PerformanceMCP.Editor.Tests.AnalysisTests" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-11-30 04:41:24Z" end-time="2026-11-30 04:41:24Z" duration="0.018677" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1008" name="AbsentValidFramesCountAsZeroMissingFramesDoNot" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.AbsentValidFramesCountAsZeroMissingFramesDoNot" methodname="AbsentValidFramesCountAsZeroMissingFramesDoNot" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1465988384" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.080991" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1012" name="CursorBindsCaptureAndQuery" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.CursorBindsCaptureAndQuery" methodname="CursorBindsCaptureAndQuery" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="107850670" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.055988" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1011" name="DuplicateMappingsRemainUnknown" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.DuplicateMappingsRemainUnknown" methodname="DuplicateMappingsRemainUnknown" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1224500292" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.007775" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1004" name="EmptyStatisticsAreNull" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.EmptyStatisticsAreNull" methodname="EmptyStatisticsAreNull" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1760417123" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.012537" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1009" name="FpsRequiresActualFrameIntervals" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.FpsRequiresActualFrameIntervals" methodname="FpsRequiresActualFrameIntervals" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1935061036" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.033010" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1015" name="InvalidArgumentsAreErrors" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.InvalidArgumentsAreErrors" methodname="InvalidArgumentsAreErrors" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="675155564" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.007637" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1006" name="InvalidFloatingPointValuesAreExcluded" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.InvalidFloatingPointValuesAreExcluded" methodname="InvalidFloatingPointValuesAreExcluded" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1703512443" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.001001" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1016" name="LuaValidationRejectsCyclesAndKeepsUnknownFieldsNull" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.LuaValidationRejectsCyclesAndKeepsUnknownFieldsNull" methodname="LuaValidationRejectsCyclesAndKeepsUnknownFieldsNull" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1624495404" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.020762" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1010" name="MappingRequiresSameTargetAndSession" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.MappingRequiresSameTargetAndSession" methodname="MappingRequiresSameTargetAndSession" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1051728927" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.001668" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1017" name="MarkerClassificationDoesNotAttributeGpuCause" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.MarkerClassificationDoesNotAttributeGpuCause" methodname="MarkerClassificationDoesNotAttributeGpuCause" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1534904474" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.001476" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1005" name="NearestRankIsNotInterpolation" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.NearestRankIsNotInterpolation" methodname="NearestRankIsNotInterpolation" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1369519730" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.001956" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1013" name="PaginationHasNoDuplicatesOrGaps" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.PaginationHasNoDuplicatesOrGaps" methodname="PaginationHasNoDuplicatesOrGaps" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1151883990" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.100670" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1007" name="SameNamesAndRecursivePathsStaySeparate" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.SameNamesAndRecursivePathsStaySeparate" methodname="SameNamesAndRecursivePathsStaySeparate" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1308852034" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.002725" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1014" name="Utf8ResponseBudgetAndOversizedNodes" fullname="PerformanceMCP.Editor.Tests.AnalysisTests.Utf8ResponseBudgetAndOversizedNodes" methodname="Utf8ResponseBudgetAndOversizedNodes" classname="PerformanceMCP.Editor.Tests.AnalysisTests" runstate="Runnable" seed="1218428343" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:20Z" duration="0.027169" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1018" name="CaptureIntegrationTests" fullname="PerformanceMCP.Editor.Tests.CaptureIntegrationTests" classname="PerformanceMCP.Editor.Tests.CaptureIntegrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 04:41:24Z" end-time="2026-11-30 04:41:31Z" duration="7.613572" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1019" name="RecordReadQueryAndRestoreRealProfilerData" fullname="PerformanceMCP.Editor.Tests.CaptureIntegrationTests.RecordReadQueryAndRestoreRealProfilerData" methodname="RecordReadQueryAndRestoreRealProfilerData" classname="PerformanceMCP.Editor.Tests.CaptureIntegrationTests" runstate="Runnable" seed="575264097" result="Passed" start-time="2026-11-30 04:41:20Z" end-time="2026-11-30 04:41:31Z" duration="11.073627" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="90000" />
+                </properties>
+                <output><![CDATA[GfxDevice renderer is null. Unity cannot update the Ambient Probe and Reflection Probes that the SkyManager generates. Run the Editor without the -nographics argument or generate lighting for your scene.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1020" name="LuaAndComparisonTests" fullname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests" classname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-30 04:41:31Z" end-time="2026-11-30 04:41:32Z" duration="0.496767" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1023" name="DelayedLuaFramesMapUsingRuntimeEvidenceAfterFinalization" fullname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests.DelayedLuaFramesMapUsingRuntimeEvidenceAfterFinalization" methodname="DelayedLuaFramesMapUsingRuntimeEvidenceAfterFinalization" classname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests" runstate="Runnable" seed="1060358107" result="Passed" start-time="2026-11-30 04:41:31Z" end-time="2026-11-30 04:41:32Z" duration="0.285079" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1022" name="DifferentOrUnknownConditionsCannotPassRegression" fullname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests.DifferentOrUnknownConditionsCannotPassRegression" methodname="DifferentOrUnknownConditionsCannotPassRegression" classname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests" runstate="Runnable" seed="1225928486" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.114280" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1021" name="RegressionThresholdsAndZeroBaselinesAreExplicit" fullname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests.RegressionThresholdsAndZeroBaselinesAreExplicit" methodname="RegressionThresholdsAndZeroBaselinesAreExplicit" classname="PerformanceMCP.Editor.Tests.LuaAndComparisonTests" runstate="Runnable" seed="96778188" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.090807" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1024" name="StateRecoveryTests" fullname="PerformanceMCP.Editor.Tests.StateRecoveryTests" classname="PerformanceMCP.Editor.Tests.StateRecoveryTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.023947" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1025" name="PersistedJournalRestoresOnlyChangedState" fullname="PerformanceMCP.Editor.Tests.StateRecoveryTests.PersistedJournalRestoresOnlyChangedState" methodname="PersistedJournalRestoresOnlyChangedState" classname="PerformanceMCP.Editor.Tests.StateRecoveryTests" runstate="Runnable" seed="681779743" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.020581" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1026" name="StorageTests" fullname="PerformanceMCP.Editor.Tests.StorageTests" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.325493" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1030" name="AtomicWriteReplacesExistingFile" fullname="PerformanceMCP.Editor.Tests.StorageTests.AtomicWriteReplacesExistingFile" methodname="AtomicWriteReplacesExistingFile" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" seed="1152702989" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.033202" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1032" name="ByteLimitFailsExplicitly" fullname="PerformanceMCP.Editor.Tests.StorageTests.ByteLimitFailsExplicitly" methodname="ByteLimitFailsExplicitly" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" seed="672899087" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.039254" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1028" name="CaptureOwnershipIsEnforced" fullname="PerformanceMCP.Editor.Tests.StorageTests.CaptureOwnershipIsEnforced" methodname="CaptureOwnershipIsEnforced" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" seed="133893356" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.021986" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1033" name="InterruptedLastIndexRowDoesNotHideCommittedFrames" fullname="PerformanceMCP.Editor.Tests.StorageTests.InterruptedLastIndexRowDoesNotHideCommittedFrames" methodname="InterruptedLastIndexRowDoesNotHideCommittedFrames" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" seed="580642358" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.072738" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1029" name="MutableCapturesCannotBeQueried" fullname="PerformanceMCP.Editor.Tests.StorageTests.MutableCapturesCannotBeQueried" methodname="MutableCapturesCannotBeQueried" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" seed="1849287525" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.021291" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1027" name="PathsRejectTraversalAndAbsolutePaths" fullname="PerformanceMCP.Editor.Tests.StorageTests.PathsRejectTraversalAndAbsolutePaths" methodname="PathsRejectTraversalAndAbsolutePaths" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" seed="1252285654" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.014240" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1031" name="WriterRoundTripsDataAndKeepsSourcesSeparate" fullname="PerformanceMCP.Editor.Tests.StorageTests.WriterRoundTripsDataAndKeepsSourcesSeparate" methodname="WriterRoundTripsDataAndKeepsSourcesSeparate" classname="PerformanceMCP.Editor.Tests.StorageTests" runstate="Runnable" seed="1032795878" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.115031" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1042" name="PerformanceMCP.Tools.Tests.dll" fullname="F:/OpenSource/unity-mcp-ext/.utmp/validation/Library/ScriptAssemblies/PerformanceMCP.Tools.Tests.dll" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.261637" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29796" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <test-suite type="TestSuite" id="1043" name="PerformanceMCP" fullname="PerformanceMCP" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.260626" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1044" name="Editor" fullname="PerformanceMCP.Editor" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.260200" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1045" name="Tests" fullname="PerformanceMCP.Editor.Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.259535" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1039" name="RegistrationTests" fullname="PerformanceMCP.Editor.Tests.RegistrationTests" classname="PerformanceMCP.Editor.Tests.RegistrationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.258866" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1041" name="InvalidCallsReturnStructuredErrors" fullname="PerformanceMCP.Editor.Tests.RegistrationTests.InvalidCallsReturnStructuredErrors" methodname="InvalidCallsReturnStructuredErrors" classname="PerformanceMCP.Editor.Tests.RegistrationTests" runstate="Runnable" seed="1459877078" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.000838" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1040" name="UpstreamDiscoversAndInvokesAllTwentyTools" fullname="PerformanceMCP.Editor.Tests.RegistrationTests.UpstreamDiscoversAndInvokesAllTwentyTools" methodname="UpstreamDiscoversAndInvokesAllTwentyTools" classname="PerformanceMCP.Editor.Tests.RegistrationTests" runstate="Runnable" seed="305279349" result="Passed" start-time="2026-11-30 04:41:32Z" end-time="2026-11-30 04:41:32Z" duration="0.255481" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

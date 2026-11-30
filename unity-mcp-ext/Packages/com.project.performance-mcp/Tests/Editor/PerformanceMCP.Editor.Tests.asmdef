@@ -1,0 +1,1 @@
+{"name":"PerformanceMCP.Editor.Tests","references":["PerformanceMCP.Runtime","PerformanceMCP.Editor","PerformanceMCP.Runtime.Tests"],"includePlatforms":["Editor"],"overrideReferences":true,"precompiledReferences":["Newtonsoft.Json.dll"],"optionalUnityReferences":["TestAssemblies"]}

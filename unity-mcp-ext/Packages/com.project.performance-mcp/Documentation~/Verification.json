@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "unityVersion": "2022.3.62f2",
+  "upstreamCommit": "81542a7e86292b5c4c21b1782c5af23b567f45ce",
+  "editor": {
+    "id": "2",
+    "testcasecount": "28",
+    "result": "Passed",
+    "total": "28",
+    "passed": "28",
+    "failed": "0",
+    "inconclusive": "0",
+    "skipped": "0",
+    "asserts": "0",
+    "engine-version": "3.5.0.0",
+    "clr-version": "4.0.30319.42000",
+    "start-time": "2026-11-30 04:41:23Z",
+    "end-time": "2026-11-30 04:41:32Z",
+    "duration": "9.2505066"
+  },
+  "runtime": {
+    "id": "2",
+    "testcasecount": "2",
+    "result": "Passed",
+    "total": "2",
+    "passed": "2",
+    "failed": "0",
+    "inconclusive": "0",
+    "skipped": "0",
+    "asserts": "0",
+    "engine-version": "3.5.0.0",
+    "clr-version": "4.0.30319.42000",
+    "start-time": "2026-11-30 04:37:03Z",
+    "end-time": "2026-11-30 04:37:04Z",
+    "duration": "0.0660467"
+  },
+  "sourceSha256": "0d79052865cb9443f3e29ff1dcf059176f4515e90317f4987f9d5b4598211992",
+  "coreWithoutMcpAndDemoCompile": true
+}

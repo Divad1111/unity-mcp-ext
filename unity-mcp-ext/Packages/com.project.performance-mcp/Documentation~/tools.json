@@ -1,0 +1,426 @@
+{
+  "perf_get_capabilities": {
+    "description": "Report actual Unity, MCP, Lua capabilities and limits.",
+    "parameters": []
+  },
+  "perf_list_captures": {
+    "description": "Page capture history belonging to this Unity project.",
+    "parameters": [
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  },
+  "perf_snapshot_existing": {
+    "description": "Copy stable existing Profiler frames read-only; returns a job ID.",
+    "parameters": [
+      {
+        "name": "start_frame",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "end_frame",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "include_lua",
+        "type": "bool?",
+        "required": false
+      }
+    ]
+  },
+  "perf_start_capture": {
+    "description": "Explicitly start an owned bounded capture; does not enter Play Mode. Poll perf_get_status.",
+    "parameters": [
+      {
+        "name": "frame_limit",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "duration_seconds",
+        "type": "double?",
+        "required": false
+      },
+      {
+        "name": "include_lua",
+        "type": "bool?",
+        "required": false
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "start_lua",
+        "type": "bool?",
+        "required": false
+      },
+      {
+        "name": "archive_raw",
+        "type": "bool?",
+        "required": false
+      },
+      {
+        "name": "conditions",
+        "type": "object",
+        "required": false
+      }
+    ]
+  },
+  "perf_stop_capture": {
+    "description": "Stop only a recording owned by Performance MCP and finalize.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "perf_get_status": {
+    "description": "Poll capture/export state, progress and coverage.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "job_id",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "perf_get_summary": {
+    "description": "Read distributions, FPS evidence, coverage and bottleneck candidates.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "perf_get_frames": {
+    "description": "Page frame metadata, thread identities and Unity/Lua mapping.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  },
+  "perf_get_hotspots": {
+    "description": "Page real Unity/Lua hotspots grouped by thread and complete call path.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "thread",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  },
+  "perf_get_cpu_hierarchy": {
+    "description": "Page direct children in a captured CPU hierarchy.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "frame_index",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "thread_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "parent_id",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  },
+  "perf_get_cpu_timeline": {
+    "description": "Page CPU timeline samples, parent IDs and clock domain.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "frame_index",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "thread_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "start_ms",
+        "type": "double?",
+        "required": false
+      },
+      {
+        "name": "end_ms",
+        "type": "double?",
+        "required": false
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  },
+  "perf_get_lua_hierarchy": {
+    "description": "Page real provider Lua functions; unavailable sources return errors.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "lua_frame_id",
+        "type": "long",
+        "required": true
+      },
+      {
+        "name": "vm_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "parent_id",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  },
+  "perf_compare_captures": {
+    "description": "Compare baseline/candidate distributions with comparability warnings.",
+    "parameters": [
+      {
+        "name": "baseline_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "candidate_id",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "perf_export_capture": {
+    "description": "Start a background JSON/raw export in the controlled local directory.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "perf_cancel_job": {
+    "description": "Cancel an owned job and restore changed Profiler state.",
+    "parameters": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "perf_list_targets": {
+    "description": "List targets advertised by the Unity Profiler connection API.",
+    "parameters": [
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  },
+  "perf_connect_target": {
+    "description": "Explicitly change Profiler target; confirm=true required.",
+    "parameters": [
+      {
+        "name": "target_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "confirm",
+        "type": "bool",
+        "required": true
+      }
+    ]
+  },
+  "perf_import_raw": {
+    "description": "Import from Library/PerformanceMCP/Imports. REPLACES HISTORY; explicit confirmation required.",
+    "parameters": [
+      {
+        "name": "path",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "confirm_replace_history",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "name": "include_lua",
+        "type": "bool?",
+        "required": false
+      }
+    ]
+  },
+  "perf_check_regression": {
+    "description": "Evaluate timing thresholds; uncertain comparisons are inconclusive.",
+    "parameters": [
+      {
+        "name": "baseline_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "candidate_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "max_regression_percent",
+        "type": "double?",
+        "required": false
+      },
+      {
+        "name": "min_absolute_ms",
+        "type": "double?",
+        "required": false
+      }
+    ]
+  },
+  "perf_get_wait_analysis": {
+    "description": "Inspect wait/boundary samples and shared Unity flow IDs without assuming causality.",
+    "parameters": [
+      {
+        "name": "capture_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "frame_index",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      }
+    ]
+  }
+}

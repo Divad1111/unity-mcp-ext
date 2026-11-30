@@ -1,0 +1,1 @@
+{"name":"PerformanceMCP.Editor","rootNamespace":"PerformanceMCP.Editor","references":["PerformanceMCP.Runtime"],"includePlatforms":["Editor"],"overrideReferences":true,"precompiledReferences":["Newtonsoft.Json.dll"],"autoReferenced":true}
