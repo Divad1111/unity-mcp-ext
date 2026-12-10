@@ -1,6 +1,6 @@
 # MCP API v1
 
-20 个工具通过上游 attribute 注册；各参数的类型和 required 标志见 `tools.json`。参数 snake_case，业务 DTO camelCase，schemaVersion 始终为 1。
+21 个工具通过上游 attribute 注册；各参数的类型和 required 标志见 `tools.json`。参数 snake_case，业务 DTO camelCase，schemaVersion 始终为 1。
 
 ## 响应与任务
 
@@ -11,6 +11,8 @@
 分页 data：`{items:[],total,offset,returned}`。默认 page_size=50，允许 1..200。cursor 与 capture、过滤条件、排序绑定，重载后失效。64 KiB 上限按 UTF-8 字节计算；过大单节点返回 truncated 标记，不静默裁掉字段，可通过 JSON 导出完整获取。
 
 ## 工具
+
+- `perf_configure_lua(deep_lua,local?)`：1.1.1 新增；在 Edit Mode 保存项目 Miku Deep Lua 启动设置。deep_lua 必须明确传 true/false；local 省略时保留原模式。活动采集返回 CAPTURE_BUSY，Play/过渡中返回 TARGET_NOT_READY，不自动退出/进入 Play。完成后正常进入 Play 并等待真实 Hook/VM 就绪，再调用采集工具。
 
 - `perf_get_capabilities()`：实际版本、当前目标、稳定帧范围、Lua provider 能力、连接/导入 API 探测与限制。不会开始录制。
 - `perf_list_captures(cursor?,page_size?)`：当前项目历史，包括状态和覆盖；列表发生变化时旧 continuation 会被拒绝，需重新查询。

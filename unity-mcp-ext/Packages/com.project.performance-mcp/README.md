@@ -1,13 +1,13 @@
 # Unity Performance MCP
 
-Unity 2022.3 的 Profiler 数据读取与受控采集扩展。通过现有 MCP for Unity 的 attribute 自定义工具注册，提供 20 个 `perf_*` 工具。运行时程序集不引用 UnityEditor、MCP 或 Newtonsoft.Json；Editor 核心可以在没有 MCP 的工程编译，工具程序集仅在检测到 `com.coplaydev.unity-mcp >= 10.0.0` 时启用。
+Unity 2022.3 的 Profiler 数据读取与受控采集扩展。通过现有 MCP for Unity 的 attribute 自定义工具注册，提供 21 个 `perf_*` 工具。运行时程序集不引用 UnityEditor、MCP 或 Newtonsoft.Json；Editor 核心可以在没有 MCP 的工程编译，工具程序集仅在检测到 `com.coplaydev.unity-mcp >= 10.0.0` 时启用。
 
 ## 安装
 
-当前版本 **1.1.0**。推荐在 Package Manager → Add package from Git URL 输入：
+当前版本 **1.1.1**。推荐在 Package Manager → Add package from Git URL 输入：
 
 ```text
-https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.project.performance-mcp#v1.1.0
+https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.project.performance-mcp#v1.1.1
 ```
 
 更新旧工程时，把 manifest 中旧 URL 改为上面的带标签 URL，等待 Unity 更新 `packages-lock.json`。Git 依赖按提交锁定，不会因为仓库内 `package.json` 版本改变而自动升级。详见 [Unity Git dependencies](https://docs.unity3d.com/2022.3/Documentation/Manual/upm-git.html#git-locks)。`perf_get_capabilities.data.packageVersion` 直接读取实际安装包版本，可用于确认更新结果。
@@ -54,9 +54,13 @@ https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.
 
 ## Lua 接入
 
+**Deep Lua=false 时先配置，再进入 Play。** 1.1.1 新增 `perf_configure_lua({"deep_lua":true,"local":true})`，只能在没有活动采集的 Edit Mode 调用。它保存 Miku 原生设置，不自动切换 Play、不热挂 Hook、不重建业务 VM。然后打开原 Lua Profiler 窗口，正常进入 Play 并加载游戏 Lua VM。
+
+`perf_get_capabilities` 会返回 `configurationControl`、`deepSamplingEnabled`、`hookInstalled`、`luaVmReady`、`requiresPlayModeRestart`。`start_lua=true` 对 Miku 会检查真实前置状态；关闭深采样、未安装 Hook、VM 未创建、窗口未接收时返回明确错误，避免继续空采。Miku 的采样生命周期仍由原插件管理，`captureControl=false` 与配置能力相互独立。
+
 已内置针对项目实际 MikuLuaProfiler 源码的只读适配器，无需新增 asmdef 引用或修改插件。首次查询能力时自动检测并注册，providerId 为 `miku-lua-profiler`。会先从原窗口 `history` 回读有界的已有采样，再观察新样本。历史数据没有运行身份时保持 unmapped；仅有可证实的本地 ticks 才换算耗时。以 `include_lua=true` 快照或采集，以 `source=lua` 查询热点。
 
-适配器保留原窗口接收回调，在样本被修改/归还池前复制完整树；不启动、停止或更改原插件设置，`captureControl=false`，建议 `start_lua=false`。本地 ticks 按实际 `Stopwatch.Frequency` 转为 ms；分配量和 Timeline 未知；远程协议缺少时钟频率与身份，远程时间、Unity 帧映射保持未知。无真实 Lua 数据时查询仍明确报错。插件缺失/源码签名不符时保留 MissingProvider。详见 [Lua-Adapter.md](Documentation~/Lua-Adapter.md)。
+适配器保留原窗口接收回调，在样本被修改/归还池前复制完整树；采样读取不启动或停止原生采样，`captureControl=false`；启动设置通过显式 `perf_configure_lua` 配置。本地 ticks 按实际 `Stopwatch.Frequency` 转为 ms；分配量和 Timeline 未知；远程协议缺少时钟频率与身份，远程时间、Unity 帧映射保持未知。无真实 Lua 数据时查询仍明确报错。插件缺失/源码签名不符时保留 MissingProvider。详见 [Lua-Adapter.md](Documentation~/Lua-Adapter.md)。
 
 ## Timeline、对比、真机与导出
 

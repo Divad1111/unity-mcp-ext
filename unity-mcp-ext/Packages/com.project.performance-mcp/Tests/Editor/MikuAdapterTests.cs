@@ -76,6 +76,14 @@ namespace PerformanceMCP.Editor.Tests
             root.costTime = 10; root.childs.Add(Make(1));
             Assert.Throws<NotSupportedException>(() => new MikuSampleReader(typeof(Sample), 1, 10).Read(root, true, 10000000));
         }
+        [Test] public void ActualMikuAbsoluteChunkPathsBecomeProjectRelativeWithoutAcceptingForeignRoots()
+        {
+            var reader=new MikuSampleReader(typeof(Sample),10,10,"E:/Game/UnityProject");
+            var frame=reader.Read(Make(1,"[lua]:Update,E:/Game/UnityProject/Assets/LuaScripts/Ticker&line:202"),true,10000000);
+            Assert.AreEqual("Assets/LuaScripts/Ticker",frame.nodes[0].sourcePath); Assert.AreEqual(202,frame.nodes[0].line);
+            var foreign=reader.Read(Make(1,"[lua]:f,E:/OtherProject/Assets/Lua/Test&line:12"),true,10000000);
+            Assert.IsNull(foreign.nodes[0].sourcePath); Assert.AreEqual(12,foreign.nodes[0].line);
+        }
         [Test] public void TapPreservesReplacedConsumerAndDoesNotBecomeSoleConsumer()
         {
             int copied = 0; Action<Sample> original = Slots.local;

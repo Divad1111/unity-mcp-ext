@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — 2026-12-10
+
+- Add `perf_configure_lua` to persist original Miku Deep Lua/local startup settings in Edit Mode before creating the Lua VM.
+- Expose actual Deep Lua, hook, VM and restart prerequisites. Explicit `start_lua=true` fails before Unity recording changes when Miku is not ready.
+- Preserve externally owned native sampling and refuse runtime configuration changes instead of silently toggling a flag that cannot instrument already-loaded scripts.
+- Normalize Miku absolute chunk paths inside the current project to relative source paths while preserving source line evidence.
+- Verify real game Sample/adapter calls, total and self timing equality and the live-session configuration guard against the actual Miku assembly.
+
 ## 1.1.0 — 2026-11-30
 
 - Backfill existing Miku window history with bounded copies, conservative timing provenance and independent runtime identity.

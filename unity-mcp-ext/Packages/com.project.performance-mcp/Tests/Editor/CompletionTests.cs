@@ -86,7 +86,7 @@ namespace PerformanceMCP.Editor.Tests
         }
         [Test] public void CapabilitiesUseActualInstalledPackageVersion()
         {
-            Assert.AreEqual("1.1.0",ProfilerTargets.PackageVersion);
+            Assert.AreEqual("1.1.1",ProfilerTargets.PackageVersion);
             Assert.AreEqual(ProfilerTargets.PackageVersion,PerformanceQueryService.Capabilities()["data"]["packageVersion"].Value<string>());
         }
     }

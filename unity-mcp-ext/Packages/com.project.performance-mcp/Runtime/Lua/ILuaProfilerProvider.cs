@@ -20,6 +20,9 @@ namespace PerformanceMCP
     {
         public bool available, hierarchy, timeline, selfTime, callCount, allocBytes, netMemoryDelta;
         public bool sourceLocation, runtimeFrame, remotePlayer, captureControl;
+        public bool configurationControl;
+        public bool? deepSamplingEnabled, hookInstalled, luaVmReady;
+        public bool requiresPlayModeRestart;
         public string version, reason;
     }
 

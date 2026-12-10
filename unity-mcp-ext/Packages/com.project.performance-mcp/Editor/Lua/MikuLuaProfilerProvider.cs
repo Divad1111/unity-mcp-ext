@@ -133,12 +133,24 @@ namespace PerformanceMCP.Editor
             data.monotonicTimestamp = timestamp; data.monotonicFrequency = Stopwatch.Frequency;
             data.monotonicClockDomain = "runtime-stopwatch:" + data.sessionId;
         }
-        public bool IsRecording => !disposed &&
-            ((localTap.Attached && (localHasVm == null || (bool)localHasVm.GetValue(null))) ||
-             (remoteTap?.Attached == true && (remoteConnection == null || remoteConnection.GetValue(null) != null)));
+        public bool IsRecording
+        {
+            get
+            {
+                if (disposed) return false;
+                bool localReady = localTap.Attached && (localHasVm == null || (bool)localHasVm.GetValue(null));
+                if (localHasVm != null)
+                {
+                    var state = MikuProfilerControl.Inspect();
+                    if (state.configurationAvailable) localReady &= state.deepLua == true && state.hookInstalled == true;
+                }
+                return localReady || (remoteTap?.Attached == true && (remoteConnection == null || remoteConnection.GetValue(null) != null));
+            }
+        }
         public LuaProfilerCapabilities GetCapabilities()
         {
-            string reason = "Read-only Miku observer: open the original Lua Profiler and enable its sampling. " +
+            var readiness = MikuProfilerControl.Inspect();
+            string reason = readiness.guidance + " " +
                 "Existing window history is backfilled with unknown runtime identity; live samples are cached thereafter. The last incomplete live frame is withheld. " +
                 "Remote packets lack tick frequency/target/session: remote timing and Unity mapping remain unknown.";
             lock (gate)
@@ -149,6 +161,8 @@ namespace PerformanceMCP.Editor
             }
             return new LuaProfilerCapabilities { available = !disposed, hierarchy = true, selfTime = true,
                 callCount = true, netMemoryDelta = true, sourceLocation = true, runtimeFrame = true,
+                configurationControl = readiness.configurationAvailable, deepSamplingEnabled = readiness.deepLua,
+                hookInstalled = readiness.hookInstalled, luaVmReady = readiness.luaVmReady, requiresPlayModeRestart = readiness.requiresPlayRestart,
                 remotePlayer = remoteTap != null, version = "Miku Sample schema (project source 2026-11-30)", reason = reason };
         }
         public void StartCapture(LuaCaptureOptions options) => throw new NotSupportedException("Enable sampling in the original Miku Lua Profiler window; this adapter is read-only.");

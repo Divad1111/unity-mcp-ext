@@ -2,10 +2,10 @@
 
 独立 UPM 包位于 [com.project.performance-mcp](unity-mcp-ext/Packages/com.project.performance-mcp/README.md)，示例 Unity 工程位于 `unity-mcp-ext/`，基线为 Unity **2022.3.62f2**。
 
-当前发布版本 **1.1.0**。其它 Unity 工程在 Package Manager → Add package from Git URL 使用：
+当前发布版本 **1.1.1**。其它 Unity 工程在 Package Manager → Add package from Git URL 使用：
 
 ```text
-https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.project.performance-mcp#v1.1.0
+https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.project.performance-mcp#v1.1.1
 ```
 
 旧 Git URL 会被项目 `packages-lock.json` 锁在已解析的提交；修改包内版本号不会自动刷新该引用。将 URL 切到新标签后 Unity 会重新解析。也可运行 `scripts/Update-PerformanceMCP.ps1 -ProjectPath '你的 Unity 工程路径'`：仅更新本包依赖并备份原 manifest。发布包的新工程验证入口为 `scripts/Test-PublishedPackage.ps1`。
@@ -16,4 +16,4 @@ https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.
 
 工程 manifest 固定 upstream 10.3.0 的 Git commit，打开工程后让 Package Manager 完成解析。独立包也可通过 Package Manager → Add package from disk 安装。详细安装、调用顺序、限制和验证结果见包内 README 与 `Documentation~`。
 
-已提供 MikuLuaProfiler 只读适配器：检测项目中的真实插件后自动注册，保留原窗口回调并缓存真实采样。插件缺失时仍返回 `PROVIDER_UNAVAILABLE`。使用步骤与字段语义见包内 [Lua-Adapter.md](unity-mcp-ext/Packages/com.project.performance-mcp/Documentation~/Lua-Adapter.md)。
+已接入 MikuLuaProfiler。`Deep Lua=false` 时，在 Edit Mode 调用 `perf_configure_lua({"deep_lua":true,"local":true})`，打开原 Lua Profiler 窗口，再进入 Play 并加载游戏 Lua。适配器保留原窗口回调，读取同一份真实采样；已经加载的 Lua 函数不能热开启深采样。使用步骤与字段语义见 [Lua-Adapter.md](unity-mcp-ext/Packages/com.project.performance-mcp/Documentation~/Lua-Adapter.md)。

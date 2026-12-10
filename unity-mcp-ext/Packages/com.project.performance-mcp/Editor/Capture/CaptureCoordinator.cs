@@ -100,6 +100,10 @@ namespace PerformanceMCP.Editor
             if (FrameDebugger.enabled) throw new PerfException("CAPTURE_BUSY", "Disable Frame Debugger before a benchmark capture");
             if (frames < 1 || frames > PerformanceSettings.instance.maxFrames || seconds <= 0 || seconds > PerformanceSettings.instance.maxDurationSeconds)
                 throw new PerfException("LIMIT_EXCEEDED", "Requested capture exceeds configured frame/duration limits");
+            // Validate before creating artifacts or changing Unity recording state. Native startup hooks
+            // cannot be retrofitted by setting Deep Lua after this VM has already loaded its scripts.
+            if (includeLua && captureLua && LuaProfilerRegistry.Provider is MikuLuaProfilerProvider)
+                MikuProfilerControl.ValidateStart(MikuProfilerControl.Inspect());
             var m = Create("record-new", frames, includeLua, conditions);
             m.conditions["deep_profile"] = "False"; m.conditions["allocation_callstacks"] = "False";
             m.conditions["frame_limit"] = frames.ToString(); m.conditions["duration_seconds"] = seconds.ToString("R", System.Globalization.CultureInfo.InvariantCulture);

@@ -12,6 +12,19 @@ namespace PerformanceMCP.Editor.Tools
         public static object HandleCommand(JObject args) => PerformanceQueryService.Execute("perf_get_capabilities", args);
     }
 
+    [McpForUnityTool("perf_configure_lua", Description = "Configure Miku Deep Lua before Play Mode. Persists settings; never starts, stops or restarts Play Mode.")]
+    public static class PerfConfigureLuaTool
+    {
+        public sealed class Parameters
+        {
+            [ToolParameter("Enable or disable Miku Deep Lua for the next Play session.", Required = true)]
+            public bool deep_lua { get; set; }
+            [ToolParameter("Optional Miku delivery mode; true for Editor-local samples. Omit to preserve the current mode.", Required = false)]
+            public bool? local { get; set; }
+        }
+        public static object HandleCommand(JObject args) => PerformanceQueryService.Execute("perf_configure_lua", args);
+    }
+
     [McpForUnityTool("perf_list_captures", Description = "Page capture history belonging to this Unity project.")]
     public static class PerfListCapturesTool
     {

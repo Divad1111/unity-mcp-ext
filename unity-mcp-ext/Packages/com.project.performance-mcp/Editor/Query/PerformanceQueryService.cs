@@ -27,6 +27,12 @@ namespace PerformanceMCP.Editor
         {
             var store = CaptureCoordinator.Store;
             if (tool == "perf_get_capabilities") return Capabilities();
+            if (tool == "perf_configure_lua")
+            {
+                if (a.Json["deep_lua"] == null || a.Json["deep_lua"].Type == JTokenType.Null) throw new PerfException("INVALID_ARGUMENT", "deep_lua is required and must be true or false");
+                bool? local = a.Json["local"] == null || a.Json["local"].Type == JTokenType.Null ? null : (bool?)a.Bool("local");
+                return PerfJson.Success(MikuProfilerControl.Configure(a.Bool("deep_lua"), local), warnings: new[] { "Miku startup settings saved. Sampling begins only after entering Play Mode and creating a real Lua VM; no Play transition was requested." });
+            }
             if (tool == "perf_list_captures")
             {
                 // Freeze a listing identity in the query hash so changes invalidate continuation.

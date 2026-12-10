@@ -8,10 +8,11 @@ namespace PerformanceMCP.Editor.Tests
 {
     public sealed class RegistrationTests
     {
-        [Test] public void UpstreamDiscoversAndInvokesAllTwentyTools()
+        [Test] public void UpstreamDiscoversAndInvokesAllTwentyOneTools()
         {
             var tools = new ToolDiscoveryService().DiscoverAllTools().Where(t=>t.Name.StartsWith("perf_")).ToArray();
-            Assert.AreEqual(20,tools.Length);
+            Assert.AreEqual(21,tools.Length);
+            Assert.IsTrue(tools.Single(t=>t.Name=="perf_configure_lua").Parameters.Any(p=>p.Name=="deep_lua"));
             Assert.AreEqual("object",tools.Single(t=>t.Name=="perf_start_capture").Parameters.Single(p=>p.Name=="conditions").Type);
             CommandRegistry.Initialize();
             foreach (var tool in tools)

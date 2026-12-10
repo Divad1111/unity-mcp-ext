@@ -1,6 +1,13 @@
 # 实测与验收报告
 
-测试日期：2026-11-30（Asia/Shanghai）。Unity 2022.3.62f2，Windows Editor，MCP for Unity 10.3.0 / commit `81542a7e86292b5c4c21b1782c5af23b567f45ce`。
+环境：Unity 2022.3.62f2，Windows Editor。工具注册测试使用 MCP for Unity 10.3.0 / commit `81542a7e86292b5c4c21b1782c5af23b567f45ce`。
+
+## 1.1.1 Miku 启动配置（2026-12-10 复核）
+
+- 独立工程 EditMode **54/54**、PlayMode **2/2** 通过，注册测试发现 **21** 个 `perf_*` 工具。
+- 在单独的 Unity 工程使用业务插件原版的两个设置类，以 `Deep Lua=false`、远程模式为起点调用 `perf_configure_lua({"deep_lua":true,"local":true})`。退出并重新启动该 Editor 后，原生设置的 Deep Lua 和本地模式仍为 true，Deep Mono 保持原值；Clean Mode 开启时拒绝关闭 Deep Lua。
+- 真实业务 Play 会话中，已验证原 Miku Sample 与适配结果在同一帧同一函数上的调用次数、总耗时和自身耗时一致。另用实际 Miku 程序集验证运行中配置会被拒绝、设置值未变。没有在业务工程修改设置、切换 Play 或替换已安装的包来做这次验证。
+- 本版支持在启动前配置本地深采样。已加载的 Lua 函数不能通过切换开关补采；远程 Player 的采样启动仍由远端控制。以下保留 2026-11-30 的历史验收记录。
 
 ## 1.1.0 补齐与复验
 

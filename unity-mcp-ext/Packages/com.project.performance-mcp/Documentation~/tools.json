@@ -422,5 +422,20 @@
         "required": false
       }
     ]
+  },
+  "perf_configure_lua": {
+    "description": "Configure Miku Deep Lua before Play Mode. Persists settings; never starts, stops or restarts Play Mode.",
+    "parameters": [
+      {
+        "name": "deep_lua",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "name": "local",
+        "type": "bool?",
+        "required": false
+      }
+    ]
   }
 }

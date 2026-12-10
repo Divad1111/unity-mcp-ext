@@ -11,10 +11,13 @@ namespace PerformanceMCP.Editor
         readonly FieldInfo timestamp;
         readonly PropertyInfo childCount, childItem, selfCost;
         readonly int maxNodes, maxDepth;
+        readonly string projectRoot;
 
-        public MikuSampleReader(Type sampleType, int maxNodes, int maxDepth)
+        public MikuSampleReader(Type sampleType, int maxNodes, int maxDepth) : this(sampleType, maxNodes, maxDepth, null) { }
+        public MikuSampleReader(Type sampleType, int maxNodes, int maxDepth, string projectRoot)
         {
             this.maxNodes = Math.Max(1, maxNodes); this.maxDepth = Math.Max(1, maxDepth);
+            this.projectRoot = (projectRoot ?? System.IO.Path.GetFullPath(System.IO.Path.Combine(UnityEngine.Application.dataPath, ".."))).Replace('\\', '/').TrimEnd('/');
             name = Field(sampleType, "name", typeof(string));
             calls = Field(sampleType, "calls", typeof(int));
             frame = Field(sampleType, "frameCount", typeof(int));
@@ -79,12 +82,15 @@ namespace PerformanceMCP.Editor
         // The inspected local Clone retains currentTime; network/file deserialization does not transmit it.
         public bool HasLocalTimestamp(object sample) => timestamp?.FieldType == typeof(long) && (long)timestamp.GetValue(sample) > 0;
 
-        static void ParseLocation(string label, LuaFunctionNode node)
+        void ParseLocation(string label, LuaFunctionNode node)
         {
             if (!label.StartsWith("[lua]:", StringComparison.Ordinal)) return;
             int comma = label.IndexOf(','), suffix = label.LastIndexOf("&line:", StringComparison.Ordinal);
             if (comma < 0 || suffix <= comma || !int.TryParse(label.Substring(suffix + 6), out int line) || line < 1) return;
             string path = label.Substring(comma + 1, suffix - comma - 1).Trim().Replace('\\', '/').TrimStart('@');
+            node.line = line;
+            var comparison = projectRoot.Contains(":") || projectRoot.StartsWith("//", StringComparison.Ordinal) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (path.StartsWith(projectRoot + "/", comparison)) path = path.Substring(projectRoot.Length + 1);
             if (string.IsNullOrEmpty(path) || path.StartsWith("/", StringComparison.Ordinal) || path.Contains(":") || Array.IndexOf(path.Split('/'), "..") >= 0) return;
             node.sourcePath = path; node.line = line;
         }
