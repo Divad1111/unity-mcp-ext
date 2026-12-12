@@ -1,5 +1,5 @@
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$')][string]$Version = '1.1.1',
+    [ValidatePattern('^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$')][string]$Version = '1.2.0',
     [string]$UnityPath = 'C:\Program Files\Unity 2022.3.62f2\Editor\Unity.exe'
 )
 $ErrorActionPreference = 'Stop'

@@ -1,0 +1,266 @@
+{
+  "feature": "Honor network log queries",
+  "status": "Validated for 1.2.0",
+  "verified_date": "2026-12-12",
+  "timezone": "Asia/Shanghai",
+  "unity": "2022.3.62f2",
+  "upstream_commit": "81542a7e86292b5c4c21b1782c5af23b567f45ce",
+  "edit_mode": {
+    "result": "Passed",
+    "total": 95,
+    "passed": 95,
+    "failed": 0,
+    "skipped": 0,
+    "started_utc": "2026-12-12 07:26:17Z",
+    "ended_utc": "2026-12-12 07:26:18Z",
+    "source": "TestResults/EditMode.xml",
+    "sha256": "C217A5A951AAC0603F1C4E710A8540F749408E31063BFE9302A8E2286D2B558E",
+    "assemblies": [
+      {
+        "name": "HonorNetMsgIntegration.Tests.dll",
+        "result": "Passed",
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "name": "PerformanceMCP.Editor.Tests.dll",
+        "result": "Passed",
+        "total": 89,
+        "passed": 89,
+        "failed": 0
+      },
+      {
+        "name": "PerformanceMCP.Tools.Tests.dll",
+        "result": "Passed",
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      }
+    ]
+  },
+  "standalone_bridge": {
+    "result": "Passed",
+    "checks": 6,
+    "verified_date": "2026-12-12",
+    "source": "TestResults/NetworkLogBridge.log",
+    "sha256": "5FD7FBE89C7BBD7E0CF83DBFD8758CC1F3251D66F5316C36355F1991B58217EA",
+    "output": [
+      "PASS: existing binary-to-JSON parser, query/display cache isolation",
+      "PASS: binary hex fallback is partial, not successful business decoding",
+      "PASS: actual ErlKVMessage serialization and decode",
+      "PASS: reply parsing requires source-scoped request context",
+      "PASS: PB mapping/native dependency diagnostics and mapping revision",
+      "PASS: unknown parser and read-only recording/history invariants",
+      "PASS: all 6 Honor query bridge integration checks"
+    ]
+  },
+  "patch": {
+    "file": "HonorNetMsgLogger.patch",
+    "verified_date": "2026-12-12",
+    "forward_apply_check": "Passed",
+    "reverse_apply_check": "Passed",
+    "sha256": "D96E44BCB1A656D9C34D2BA5BBFA4B46B0D4E1DF40E893E953403F486E21EFFD",
+    "sources": [
+      {
+        "path": "HonorNetMsgLogger/HonorNetMsgLogger.csproj",
+        "sha256": "8DD43F9AD370B6F6B03DEE6CD76653F6BB8D7D2137621E27D594C3481BBF33B4",
+        "matches_applied_patch_ignoring_line_endings": true
+      },
+      {
+        "path": "HonorNetMsgLogger/Runtime/Data/Parser/DefaultParser.cs",
+        "sha256": "FB136300D66A783708B7DF29747F4921624235EFE22A15DDE7B553658914D6A7",
+        "matches_applied_patch_ignoring_line_endings": true
+      },
+      {
+        "path": "HonorNetMsgLogger/Runtime/Data/Parser/ErlKVMessageParser.cs",
+        "sha256": "0F9D325C276399E2841112F82EF645AF6AB8C8B910487B985711B90FABB3BCF9",
+        "matches_applied_patch_ignoring_line_endings": true
+      },
+      {
+        "path": "HonorNetMsgLogger/Runtime/Data/Parser/NativePbJsonConverter.cs",
+        "sha256": "D1FAF08FC1EDFDE096F710E51EC92027D571D84C9302628364717061A2FDED72",
+        "matches_applied_patch_ignoring_line_endings": true
+      },
+      {
+        "path": "HonorNetMsgLogger/Runtime/Data/Parser/NetMsgParserRegistry.cs",
+        "sha256": "684591E12CA88C44C78508BE456F6F78544B6EEF8ADC0A07CCC487FADE7E5FA3",
+        "matches_applied_patch_ignoring_line_endings": true
+      },
+      {
+        "path": "HonorNetMsgLogger/Runtime/Data/Parser/NetMsgQueryParseResult.cs",
+        "sha256": "06CAF15E5F97CBAD7D7F1D26C666199EA6B1EF3057CE7F22C05DCE988E63DDE7",
+        "matches_applied_patch_ignoring_line_endings": true
+      },
+      {
+        "path": "HonorNetMsgLoggerEditor/Editor/NetMsgLoggerWindow.cs",
+        "sha256": "CAA0B612488767D2AFE98BABB6B473EA40F3BBB3B1A9F5EBEFA0D7030C47C431",
+        "matches_applied_patch_ignoring_line_endings": true
+      }
+    ]
+  },
+  "compiled_binaries": [
+    {
+      "path": ".utmp/NetMsgBuild/HonorNetMsgLogger.dll",
+      "sha256": "4980A432C9EF66F1EB44C2D65AE774904E2872352EA5400E6CA017F827029C59"
+    },
+    {
+      "path": ".utmp/NetMsgBuild/HonorNetMsgLoggerEditor.dll",
+      "sha256": "3D0F2CAE7A63227CBDD9C1C60D5D3549142CA311F319D4A0EA2E19FB5BCF08F8"
+    }
+  ],
+  "not_verified": [
+    "Complete business PB decoding in an initialized game Lua VM with its loaded schemas",
+    "MCP client/server end-to-end discovery after installing this implementation",
+    "Deployment into the business Unity project",
+    "PlayMode rerun for this feature; prior 2/2 results are from 2026-12-10"
+  ],
+  "comment_only_revision": {
+    "date": "2026-12-12",
+    "changed_source_files": 14,
+    "code_unchanged": true,
+    "validation": "All changed C# lines differ only after their existing // comment delimiters. Forward patch application matches all seven Honor files; reverse application check passed.",
+    "functional_tests_rerun": false,
+    "compiled_binaries_rebuilt": false,
+    "previous_patch_evidence": {
+      "file": "HonorNetMsgLogger.patch",
+      "reverse_apply_check": "Passed",
+      "sha256": "8FC2C0C98961D512D0B04857A01AE3289FB87D83E004430EF749DFFB9AEFBD1F",
+      "sources": [
+        {
+          "path": "HonorNetMsgLogger/HonorNetMsgLogger.csproj",
+          "sha256": "8DD43F9AD370B6F6B03DEE6CD76653F6BB8D7D2137621E27D594C3481BBF33B4",
+          "matches_applied_patch_ignoring_line_endings": true
+        },
+        {
+          "path": "HonorNetMsgLogger/Runtime/Data/Parser/DefaultParser.cs",
+          "sha256": "20FB5BD95EFE45C5D02E2FCF3BD0D1861507E943F58D43B9152C9CC489373177",
+          "matches_applied_patch_ignoring_line_endings": true
+        },
+        {
+          "path": "HonorNetMsgLogger/Runtime/Data/Parser/ErlKVMessageParser.cs",
+          "sha256": "7306B64BFA6E045A53B2EA4ACD0AD99CCD65DD5DF5E9324F2B4D474D8676BBE2",
+          "matches_applied_patch_ignoring_line_endings": true
+        },
+        {
+          "path": "HonorNetMsgLogger/Runtime/Data/Parser/NativePbJsonConverter.cs",
+          "sha256": "B7A28428DB8C93A19E98A7FC85E61D389001ECEA8E3D6862E9371D98E2B7E5DD",
+          "matches_applied_patch_ignoring_line_endings": true
+        },
+        {
+          "path": "HonorNetMsgLogger/Runtime/Data/Parser/NetMsgParserRegistry.cs",
+          "sha256": "CFA6DC18310E759FDDA72FBF6B6F4D0272BDB10DB97069665DFC012FFEF36B0D",
+          "matches_applied_patch_ignoring_line_endings": true
+        },
+        {
+          "path": "HonorNetMsgLogger/Runtime/Data/Parser/NetMsgQueryParseResult.cs",
+          "sha256": "DCB34FC60528BE0F678A2D6C97CDFB59875B474F831C76763D96D533DF5E7F75",
+          "matches_applied_patch_ignoring_line_endings": true
+        },
+        {
+          "path": "HonorNetMsgLoggerEditor/Editor/NetMsgLoggerWindow.cs",
+          "sha256": "3C72FB6A34B00FE3ADD13D623C1BA4A98C9022EE39FE4AFAF28FCA839B1DFF26",
+          "matches_applied_patch_ignoring_line_endings": true
+        }
+      ]
+    }
+  },
+  "performance_revision": {
+    "date": "2026-12-12",
+    "chunk_bytes": 65536,
+    "max_steps_per_update": 32,
+    "scan_budget_ms": 5,
+    "idle_pump_allocated_bytes_before_work": 0,
+    "idle_pump_allocated_bytes_after_completed_work": 0,
+    "idle_pump_iterations_per_case": 10000,
+    "service_subscribes_only_during_work": true,
+    "selected_details_avoid_unselected_payloads": true,
+    "snapshot_population_is_frozen": true,
+    "pending_copies_reserve_memory": true,
+    "compiled_binaries_rebuilt": true,
+    "business_project_deployed": false,
+    "tests": [
+      {
+        "name": "QueryServiceSubscribesOnlyWhileWorkIsPending",
+        "result": "Passed",
+        "duration": "0.125780"
+      },
+      {
+        "name": "DetailsDuringCopyUseTheFrozenSourceAndDoNotForceWholeSnapshotCopy",
+        "result": "Passed",
+        "duration": "0.002004"
+      },
+      {
+        "name": "IdlePumpDoesNotAllocateBeforeOrAfterCompletedWork",
+        "result": "Passed",
+        "duration": "0.007065"
+      },
+      {
+        "name": "LargeSnapshotCopiesInChunksAndRetainsSubmissionPopulation",
+        "result": "Passed",
+        "duration": "0.007423"
+      },
+      {
+        "name": "PendingCopiesReserveMemoryBeforePayloadAllocation",
+        "result": "Passed",
+        "duration": "0.002355"
+      },
+      {
+        "name": "SelectedDetailsDoNotCopyUnrelatedPayloadsOrApplyWholeSourceByteLimit",
+        "result": "Passed",
+        "duration": "0.003006"
+      },
+      {
+        "name": "SelectedReplyDetailsReadSameSourceRequestMetadataWithoutCopyingOtherBodies",
+        "result": "Passed",
+        "duration": "0.002111"
+      }
+    ],
+    "idle_test_output": [
+      "空闲 Pump 10000 次分配字节数：0\n空闲 Pump 10000 次分配字节数：0\n"
+    ]
+  },
+  "implementation_sources": [
+    {
+      "path": "Editor/NetworkLogs/HonorNetLogSource.cs",
+      "sha256": "9DFA7D9261247F324847918F12BA9FCBFCEE9F976F1386964C386ED2F519B5B4"
+    },
+    {
+      "path": "Editor/NetworkLogs/NetLogDecoder.cs",
+      "sha256": "7C850DBE7B0E5D23302842C08A25C76CC41259FABD454839693F1C065EF6A312"
+    },
+    {
+      "path": "Editor/NetworkLogs/NetLogFilter.cs",
+      "sha256": "70A9391FD8D5F05E8E58FD5684E8AC24C5E6B4B0D6A65727ED29F6BE855D0523"
+    },
+    {
+      "path": "Editor/NetworkLogs/NetLogModels.cs",
+      "sha256": "3AF36925A6FDE255BC1A105EFEF9224988803A36F83D9DCB565E17CA7C6AC384"
+    },
+    {
+      "path": "Editor/NetworkLogs/NetLogQueryEngine.cs",
+      "sha256": "0CCB27360C7C8998FC01E209C947F273C7459C608D1B8A1B4A679D7B224591B2"
+    },
+    {
+      "path": "Editor/NetworkLogs/NetLogQueryService.cs",
+      "sha256": "F7A2848EE5C4796D9DF2BD3C2160DDD8CB349D636F86F243D1A5C6E55D94D4F4"
+    },
+    {
+      "path": "Editor/NetworkLogs/NetLogStatistics.cs",
+      "sha256": "3AB26194CFDA237F060A04A397C57E0A85CABF89322688D7839F94A5AD3EFF71"
+    }
+  ],
+  "release_recheck": {
+    "package_version": "1.2.0",
+    "date": "2026-12-12",
+    "initial_run": {
+      "passed": 94,
+      "failed": 1,
+      "failed_case": "RecordReadQueryAndRestoreRealProfilerData",
+      "failure": "原有 Profiler 采集实测未取得有效帧，copiedFrames=0。",
+      "source": ".utmp/release-1.2.0-editmode-first.xml",
+      "sha256": "ED8D74269AA19DD73863B36CA3C55DFFFAC563A87680CFF54E3E3D53FF995760"
+    },
+    "rerun": "相同源码和测试重跑后 95/95 通过，未放宽断言；未判定首次采样失败的根因。"
+  }
+}

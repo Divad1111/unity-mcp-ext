@@ -1,0 +1,281 @@
+--- a/HonorNetMsgLogger/HonorNetMsgLogger.csproj
++++ b/HonorNetMsgLogger/HonorNetMsgLogger.csproj
+@@ -58,6 +58,7 @@
+     <Compile Include="Runtime\Data\Parser\INetMsgParser.cs" />
+     <Compile Include="Runtime\Data\Parser\NativePbJsonConverter.cs" />
+     <Compile Include="Runtime\Data\Parser\NetMsgParserRegistry.cs" />
++    <Compile Include="Runtime\Data\Parser\NetMsgQueryParseResult.cs" />
+     <Compile Include="Runtime\Injection\HonorCoreNetMsgObserver.cs" />
+     <Compile Include="Runtime\Injection\NetMsgInjector.cs" />
+     <Compile Include="Runtime\Network\NetMsgLoggerBootstrap.cs" />
+--- a/HonorNetMsgLogger/Runtime/Data/Parser/DefaultParser.cs
++++ b/HonorNetMsgLogger/Runtime/Data/Parser/DefaultParser.cs
+@@ -47,6 +47,22 @@
+                 { "length", data.Length },
+                 { "hex", BytesToHex(data) }
+             });
++        }
++
++        public NetMsgQueryParseResult ParseForQuery(NetMsgRecord record)
++        {
++            var data = record?.RawData;
++            if (data == null || data.Length == 0)
++                return new NetMsgQueryParseResult("complete", "empty", "null");
++            try
++            {
++                // 拒绝无效的 UTF-8 字节，避免将解码产生的替代字符当作业务正文参与搜索。
++                new UTF8Encoding(false, true).GetString(data);
++                if (TryDecodeUtf8Json(data, out var text))
++                    return new NetMsgQueryParseResult("complete", "json", text);
++            }
++            catch (DecoderFallbackException) { }
++            return new NetMsgQueryParseResult("partial", "hex", ToJson(record), "BINARY_DECODER_UNAVAILABLE");
+         }
+ 
+         private static bool TryDecodeUtf8Json(byte[] data, out string text)
+--- a/HonorNetMsgLogger/Runtime/Data/Parser/ErlKVMessageParser.cs
++++ b/HonorNetMsgLogger/Runtime/Data/Parser/ErlKVMessageParser.cs
+@@ -5,7 +5,7 @@
+ namespace NetMsgLogger.Data.Parser
+ {
+     /// <summary>
+-    /// ErlKVMessage 消息解析器（空架子实现，具体解析逻辑待补充）。
++    /// ErlKVMessage 与内嵌 PB 消息解析器。
+     /// </summary>
+     public class ErlKVMessageParser : INetMsgParser
+     {   
+@@ -42,6 +42,21 @@
+         /// <inheritdoc />
+         public string ToJson(NetMsgRecord record)
+         {
++            return ParseCore(record, false, null, null, out _, out _);
++        }
++
++        public NetMsgQueryParseResult ParseForQuery(NetMsgRecord record, string requestCmd, string requestFailure)
++        {
++            var content = ParseCore(record, true, requestCmd, requestFailure, out var status, out var reason);
++            return new NetMsgQueryParseResult(status, "json", content, reason);
++        }
++
++        // 共用解析方法直接返回正文；只有查询入口创建结构化结果，原展示路径不额外分配结果对象。
++        private string ParseCore(NetMsgRecord record, bool query, string requestCmd, string requestFailure,
++            out string status, out string reason)
++        {
++            status = "complete";
++            reason = null;
+             string cmd = record.Cmd;
+             int userData = record.UserData;
+ 
+@@ -49,9 +64,16 @@
+ 
+             // 回复消息命令都是r_ok，所有只能去找之前发送数据时映射的PB
+             if(cmd == r_ok){
+-                var recList = NetMsgDataManager.GetRecordByUserData(ENetDataType.Send, userData);
+-                if (recList != null){
+-                    cmd = recList.Cmd;
++                if (query)
++                {
++                    if (string.IsNullOrEmpty(requestCmd))
++                        return Partial(kvMsg, requestFailure ?? "REQUEST_CONTEXT_MISSING", out status, out reason);
++                    cmd = requestCmd;
++                }
++                else
++                {
++                    var recList = NetMsgDataManager.GetRecordByUserData(ENetDataType.Send, userData);
++                    if (recList != null) cmd = recList.Cmd;
+                 }
+             }
+ 
+@@ -67,17 +89,31 @@
+                 if (msg != null)
+                 {
+                     var buffer = msg.Value;
+-                    string rstStr = NativePbJsonConverter.ConvertToJson(
+-                        msgName,
+-                        buffer.GetArray(),
+-                        buffer.GetPosition(),
+-                        buffer.Length());
+-                    if (!string.IsNullOrEmpty(rstStr))
++                    if (NativePbJsonConverter.TryConvertToJson(msgName, buffer.GetArray(),
++                        out var rstStr, out var code, buffer.GetPosition(), buffer.Length()))
+                         return rstStr;
++                    if (query)
++                        return Partial(kvMsg,
++                            code == -1 ? "LUA_NOT_READY" : code == -3 ? "PB_SCHEMA_UNAVAILABLE" :
++                            code == -2 ? "PB_INVALID_ARGUMENT" : "PB_DECODE_FAILED", out status, out reason);
+                 }
++                else if (query)
++                    return Partial(kvMsg, "PB_PAYLOAD_MISSING", out status, out reason);
+             }
++            else if (query && kvMsg.GetValue(ErlKVMessage.r_msg) is ErlByteArray)
++                return Partial(kvMsg, "PB_MAPPING_UNAVAILABLE", out status, out reason);
+ 
+-            // JSON解析
++            return RenderErlJson(kvMsg);
++        }
++
++        private static string Partial(ErlKVMessage message, string failure, out string status, out string reason)
++        {
++            status = "partial"; reason = failure;
++            return RenderErlJson(message);
++        }
++
++        private static string RenderErlJson(ErlKVMessage kvMsg)
++        {
+             _sharedSb.Clear();
+             _sharedSb.Append(ErlKVMessage.CONCAT_7B);
+             ErlType erlType;
+--- a/HonorNetMsgLogger/Runtime/Data/Parser/NativePbJsonConverter.cs
++++ b/HonorNetMsgLogger/Runtime/Data/Parser/NativePbJsonConverter.cs
+@@ -30,22 +30,34 @@
+ 
+     public static string ConvertToJson(string msgName, byte[] binaryData, int startOffset = 0, int dataLen = -1)
+     {
++        TryConvertToJson(msgName, binaryData, out var json, out _, startOffset, dataLen);
++        return json;
++    }
++
++    /// <summary>保留原生转换接口的错误码，供只读正文查询判断解析状态。</summary>
++    public static bool TryConvertToJson(string msgName, byte[] binaryData, out string json,
++        out int result, int startOffset = 0, int dataLen = -1)
++    {
++        json = string.Empty;
++        result = -2;
+         if (string.IsNullOrEmpty(msgName) || binaryData == null || binaryData.Length == 0)
+-            return string.Empty;
++            return false;
+ 
+         if (startOffset < 0 || startOffset >= binaryData.Length)
+-            return string.Empty;
++            return false;
+ 
+         if (dataLen < 0)
+             dataLen = binaryData.Length - startOffset;
+         if (dataLen <= 0 || startOffset + dataLen > binaryData.Length)
+-            return string.Empty;
++            return false;
+ 
+         lock (_sharedBuffer)
+         {
+             _sharedBuffer.Clear();
+-            int result = pb_tojson(msgName, binaryData, startOffset, dataLen, _sharedBuffer, BUFFER_SIZE);
+-            return result > 0 ? _sharedBuffer.ToString() : string.Empty;
++            result = pb_tojson(msgName, binaryData, startOffset, dataLen, _sharedBuffer, BUFFER_SIZE);
++            if (result <= 0 || result >= BUFFER_SIZE) return false;
++            json = _sharedBuffer.ToString();
++            return true;
+         }
+     }
+ }
+--- a/HonorNetMsgLogger/Runtime/Data/Parser/NetMsgParserRegistry.cs
++++ b/HonorNetMsgLogger/Runtime/Data/Parser/NetMsgParserRegistry.cs
+@@ -8,6 +8,12 @@
+     /// </summary>
+     public static class NetMsgParserRegistry
+     {
++        public static int QueryRevision { get; private set; }
++
++        static NetMsgParserRegistry()
++        {
++            CmdProtoRegistry.OnMappingChanged += _ => QueryRevision++;
++        }
+         private static readonly DefaultParser DefaultParserInstance = new DefaultParser();
+         private static readonly ErlKVMessageParser ErlKvParserInstance = new ErlKVMessageParser();
+         private static readonly Dictionary<ENetMsgParserType, INetMsgParser> ParserMap =
+@@ -28,6 +34,39 @@
+             }
+ 
+             ParserMap[parserType] = parser;
++            QueryRevision++;
++        }
++
++        /// <summary>
++        /// 主线程查询入口，不调用 PrevParse、不改变采集状态，也不使用展示缓存。
++        /// 展示缓存可能包含诊断信息或未完整解码的 PB 内容，不能用于判断正文是否完整。
++        /// requestCmd 必须来自当前查询的数据源和连接，不得直接从本机运行时缓存查找。
++        /// </summary>
++        public static NetMsgQueryParseResult ParseForQuery(NetMsgRecord record,
++            string requestCmd = null, string requestFailure = null)
++        {
++            if (record == null)
++                return new NetMsgQueryParseResult("failed", "empty", null, "RECORD_MISSING");
++            if (!ParserMap.TryGetValue(record.ParserType, out var parser))
++                return new NetMsgQueryParseResult("unavailable", "binary", null, "PARSER_UNAVAILABLE");
++            if (record.RawData == null || record.RawData.Length == 0)
++                return new NetMsgQueryParseResult("complete", "empty", "null");
++            try
++            {
++                if (parser is ErlKVMessageParser erl)
++                    return erl.ParseForQuery(record, requestCmd, requestFailure);
++                if (parser is DefaultParser plain)
++                    return plain.ParseForQuery(record);
++                if (!parser.CanParse(record))
++                    return new NetMsgQueryParseResult("unavailable", "binary", null, "PARSER_REJECTED");
++                return new NetMsgQueryParseResult("complete", "json", parser.ToJson(record));
++            }
++            catch (System.DllNotFoundException)
++            { return new NetMsgQueryParseResult("unavailable", "binary", null, "PB_NATIVE_LIBRARY_UNAVAILABLE"); }
++            catch (System.EntryPointNotFoundException)
++            { return new NetMsgQueryParseResult("unavailable", "binary", null, "PB_NATIVE_ENTRY_UNAVAILABLE"); }
++            catch (System.Exception ex)
++            { return new NetMsgQueryParseResult("failed", "binary", null, "PARSE_FAILED:" + ex.GetType().Name); }
+         }
+ 
+         /// <summary>
+--- /dev/null
++++ b/HonorNetMsgLogger/Runtime/Data/Parser/NetMsgQueryParseResult.cs
+@@ -0,0 +1,22 @@
++namespace NetMsgLogger.Data.Parser
++{
++    /// <summary>
++    /// 专供查询使用的解析结果，诊断错误与消息正文分别保存。
++    /// 部分解析结果可在显式请求详情时展示，但不能作为完整正文参与搜索。
++    /// </summary>
++    public sealed class NetMsgQueryParseResult
++    {
++        public string Status;
++        public string ContentKind;
++        public string Content;
++        public string Reason;
++
++        public NetMsgQueryParseResult(string status, string kind, string content, string reason = null)
++        {
++            Status = status;
++            ContentKind = kind;
++            Content = content;
++            Reason = reason;
++        }
++    }
++}
+--- a/HonorNetMsgLoggerEditor/Editor/NetMsgLoggerWindow.cs
++++ b/HonorNetMsgLoggerEditor/Editor/NetMsgLoggerWindow.cs
+@@ -44,6 +44,29 @@
+         private bool _repaintPending;
+         private bool _localRecordSubscribed;
+         private bool _usingEditorDataSource;
++
++        /// <summary>供本地查询适配器读取的数据源说明，访问时不会打开窗口。</summary>
++        public string QuerySourceAddress => _usingEditorDataSource ? "editor" : _activeConnectAddress;
++        public int QueryRecordCount => _records.Count;
++
++        /// <summary>
++        /// 在编辑器主线程复制窗口当前的记录列表，不消费待处理队列，
++        /// 不改变采集、连接状态或展示缓存；记录注入后，其原始字节数组保持不变。
++        /// </summary>
++        public List<NetMsgRecord> GetQuerySnapshot(int maxRecords, long maxRawBytes)
++        {
++            if (_records.Count > maxRecords)
++                throw new InvalidOperationException("SOURCE_RECORD_LIMIT");
++            long bytes = 0;
++            foreach (var record in _records)
++            {
++                if (record == null) continue;
++                bytes += record.RawData?.LongLength ?? 0;
++                if (bytes > maxRawBytes)
++                    throw new InvalidOperationException("SOURCE_BYTE_LIMIT");
++            }
++            return new List<NetMsgRecord>(_records);
++        }
+ 
+         /// <summary>
+         /// 打开 NetMsgLogger 窗口的菜单项。

@@ -1,9 +1,9 @@
 {
   "name": "com.project.performance-mcp",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "license": "Apache-2.0",
   "displayName": "Unity Performance MCP",
-  "description": "Immutable Unity Profiler captures, Lua provider bridge, timeline analysis and regression checks for MCP for Unity.",
+  "description": "Unity Profiler captures, Lua provider bridge, timeline analysis, regression checks and local Honor network log queries for MCP for Unity.",
   "unity": "2022.3",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.0.2"

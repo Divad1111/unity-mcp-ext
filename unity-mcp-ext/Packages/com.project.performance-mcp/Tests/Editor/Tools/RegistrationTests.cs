@@ -8,6 +8,18 @@ namespace PerformanceMCP.Editor.Tests
 {
     public sealed class RegistrationTests
     {
+        [Test] public void DiscoversAllFourReadOnlyNetworkLogTools()
+        {
+            var tools = new ToolDiscoveryService().DiscoverAllTools().Where(t => t.Name.StartsWith("netmsg_")).ToArray();
+            Assert.AreEqual(4, tools.Length);
+            Assert.IsTrue(tools.Single(t => t.Name == "netmsg_get_log_detail").Parameters.Any(p => p.Name == "record_ids"));
+            Assert.IsTrue(tools.Single(t => t.Name == "netmsg_query_logs").Parameters.Any(p => p.Name == "filter"));
+            CommandRegistry.Initialize();
+            foreach (var tool in tools) Assert.IsNotNull(CommandRegistry.GetHandler(tool.Name));
+            var status = (JObject)CommandRegistry.GetHandler("netmsg_get_status")(new JObject());
+            Assert.IsTrue(status["success"].Value<bool>());
+            Assert.IsNotNull(status["data"]["sources"]);
+        }
         [Test] public void UpstreamDiscoversAndInvokesAllTwentyOneTools()
         {
             var tools = new ToolDiscoveryService().DiscoverAllTools().Where(t=>t.Name.StartsWith("perf_")).ToArray();

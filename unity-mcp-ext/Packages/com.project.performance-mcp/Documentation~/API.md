@@ -1,6 +1,6 @@
 # MCP API v1
 
-21 个工具通过上游 attribute 注册；各参数的类型和 required 标志见 `tools.json`。参数 snake_case，业务 DTO camelCase，schemaVersion 始终为 1。
+21 个 `perf_*` 工具和 4 个 `netmsg_*` 工具通过上游 attribute 注册；各参数的类型和 required 标志见 `tools.json`。性能工具参数 snake_case，业务 DTO camelCase，schemaVersion 始终为 1；网络日志工具的字段与协议见 [Network-Logs.md](Network-Logs.md)。
 
 ## 响应与任务
 
@@ -34,6 +34,10 @@
 - `perf_import_raw(path,confirm_replace_history=true,include_lua=true)`：path 相对 `Library/PerformanceMCP/Imports`。明确替换当前历史，使用核实的 LoadProfile 签名，然后创建快照和后台 raw 归档。没有确认时 PERMISSION_DENIED。导入设备/设置不会冒用 Editor 信息。
 - `perf_check_regression(baseline_id,candidate_id,max_regression_percent=5,min_absolute_ms=0.1)`：同时超过百分比和绝对 ms 才标记 regression。条件不明、不一致、部分覆盖或无可评估数据时 inconclusive；其它情况 passed。
 - `perf_get_wait_analysis(capture_id,frame_index,cursor?,page_size?)`：等待和真实跨语言边界样本、关联的原生 flow ID、证据置信度；无因果证据时 cause=null。
+
+## 网络日志查询
+
+新增 `netmsg_get_status`、`netmsg_query_logs`、`netmsg_get_log_stats` 和支持 `record_ids` 数组的 `netmsg_get_log_detail`。查询默认返回计数；解析和统计均在 Unity 内执行。参数、三值逻辑、统计与批量详情见 [Network-Logs.md](Network-Logs.md)。网络日志 data 内字段使用 snake_case，顶层沿用 schemaVersion/success/data/warnings/nextCursor。
 
 ## 指标解释
 

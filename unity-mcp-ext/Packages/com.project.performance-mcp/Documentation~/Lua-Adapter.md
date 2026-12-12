@@ -8,7 +8,7 @@
 
 1.1.1 的启动配置工具为 `perf_configure_lua`。Deep Lua 为 false 时，在 Edit Mode 显式调用 `{"deep_lua":true,"local":true}`，保存原生启动配置，再开始新的 Play 会话。Miku 在 BeforeSceneLoad 安装 native/load-buffer hook，开关不能给已加载的 Lua 函数补埋点；运行中配置会被拒绝，不会自动停止游戏。能力查询中的 deepSamplingEnabled/hookInstalled/luaVmReady 给出实际前置状态，configurationControl 与 captureControl 分开声明。
 
-1. 在目标项目安装 `v1.1.1` Git 标签（URL 见 README），或从磁盘安装本地 `package.json`。
+1. 在目标项目安装 `v1.2.0` Git 标签（URL 见 README），或从磁盘安装本地 `package.json`。
 2. 调用 `perf_get_capabilities`，确认 `lua.providerId=miku-lua-profiler`、`available=true`；这一步激活观察器，不启动采样。
 3. 打开原 Miku Lua Profiler，按项目已有流程启用 Lua 深度采样/本地或远程连接。如果需要重新进入 Play 才能安装原 profiler 的 hook，按原插件流程操作。仅打开窗口不会创建 Lua VM 或开启其 hook。
 4. 有真实采样后，调用 `perf_snapshot_existing(include_lua=true)` 或 `perf_start_capture(include_lua=true,start_lua=false)`；完成后通过 `perf_get_hotspots(source=lua,sort=total_ms)`、`perf_get_lua_hierarchy` 读取。

@@ -437,5 +437,185 @@
         "required": false
       }
     ]
+  },
+  "netmsg_get_status": {
+    "description": "List existing Honor network-log sources, or poll a local query by query_id. Never starts recording or opens/connects a window. No log bodies returned.",
+    "parameters": [
+      {
+        "name": "query_id",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "netmsg_query_logs": {
+    "description": "Execute filters locally against existing network logs. Binary payloads are decoded locally only when required. Default returns counts, NEVER log bodies. Returns query_id; poll status then call this tool with query_id to retrieve results.",
+    "parameters": [
+      {
+        "name": "source_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "query_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "filter",
+        "type": "object",
+        "required": false
+      },
+      {
+        "name": "return_mode",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "sort",
+        "type": "object",
+        "required": false
+      },
+      {
+        "name": "fields",
+        "type": "string[]",
+        "required": false
+      },
+      {
+        "name": "include_matches",
+        "type": "bool?",
+        "required": false
+      },
+      {
+        "name": "max_matches_per_record",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "refresh_parse",
+        "type": "bool?",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "netmsg_get_log_stats": {
+    "description": "Filter, decode and aggregate network logs entirely inside Unity. Returns aggregate counts only, never raw log bodies. Counts messages and text occurrences separately; reports incomplete decoding. Submit then poll query_id.",
+    "parameters": [
+      {
+        "name": "source_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "query_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "filter",
+        "type": "object",
+        "required": false
+      },
+      {
+        "name": "group_by",
+        "type": "string[]",
+        "required": false
+      },
+      {
+        "name": "time_bucket_ms",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "text_counts",
+        "type": "object[]",
+        "required": false
+      },
+      {
+        "name": "metrics",
+        "type": "string[]",
+        "required": false
+      },
+      {
+        "name": "aggregations",
+        "type": "object[]",
+        "required": false
+      },
+      {
+        "name": "sort",
+        "type": "object",
+        "required": false
+      },
+      {
+        "name": "refresh_parse",
+        "type": "bool?",
+        "required": false
+      },
+      {
+        "name": "page_size",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "netmsg_get_log_detail": {
+    "description": "Read details ONLY for 1 to 20 explicitly selected record_ids, in request order. Decodes locally. Per-record failures do not hide successful records. Full query results are never dumped.",
+    "parameters": [
+      {
+        "name": "source_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "query_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "record_ids",
+        "type": "long[]",
+        "required": true
+      },
+      {
+        "name": "json_paths",
+        "type": "string[]",
+        "required": false
+      },
+      {
+        "name": "include_raw",
+        "type": "bool?",
+        "required": false
+      },
+      {
+        "name": "raw_offset",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "raw_length",
+        "type": "int?",
+        "required": false
+      },
+      {
+        "name": "refresh_parse",
+        "type": "bool?",
+        "required": false
+      }
+    ]
   }
 }

@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$ProjectPath,
-    [ValidatePattern('^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$')][string]$Version = '1.1.1'
+    [ValidatePattern('^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$')][string]$Version = '1.2.0'
 )
 $ErrorActionPreference = 'Stop'
 $taskProject = [IO.Path]::GetFullPath($ProjectPath)

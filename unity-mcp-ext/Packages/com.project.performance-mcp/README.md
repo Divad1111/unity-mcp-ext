@@ -2,12 +2,14 @@
 
 Unity 2022.3 的 Profiler 数据读取与受控采集扩展。通过现有 MCP for Unity 的 attribute 自定义工具注册，提供 21 个 `perf_*` 工具。运行时程序集不引用 UnityEditor、MCP 或 Newtonsoft.Json；Editor 核心可以在没有 MCP 的工程编译，工具程序集仅在检测到 `com.coplaydev.unity-mcp >= 10.0.0` 时启用。
 
+1.2.0 新增 4 个可选 `netmsg_*` 工具，查询项目已有 Honor 网络日志。二进制解析、条件匹配、文本计数与分组聚合在 Unity 本地完成；默认只返回计数，批量详情仅处理显式指定的记录 ID。使用正文查询需同时更新两个 Honor 模块，接入桥接、参数和准确性口径见 [Network-Logs.md](Documentation~/Network-Logs.md)。
+
 ## 安装
 
-当前版本 **1.1.1**。推荐在 Package Manager → Add package from Git URL 输入：
+当前版本 **1.2.0**。推荐在 Package Manager → Add package from Git URL 输入：
 
 ```text
-https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.project.performance-mcp#v1.1.1
+https://github.com/Divad1111/unity-mcp-ext.git?path=/unity-mcp-ext/Packages/com.project.performance-mcp#v1.2.0
 ```
 
 更新旧工程时，把 manifest 中旧 URL 改为上面的带标签 URL，等待 Unity 更新 `packages-lock.json`。Git 依赖按提交锁定，不会因为仓库内 `package.json` 版本改变而自动升级。详见 [Unity Git dependencies](https://docs.unity3d.com/2022.3/Documentation/Manual/upm-git.html#git-locks)。`perf_get_capabilities.data.packageVersion` 直接读取实际安装包版本，可用于确认更新结果。
